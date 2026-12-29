@@ -36,11 +36,20 @@ export class AspecParser extends CstParser {
   });
 
   // --- Identifiants & Références ---
+  public identifierName = this.RULE("identifierName", () => {
+    this.OR([
+      { ALT: () => this.CONSUME(T.Identifier) },
+      ...T.CONTEXTUAL_KEYWORD_TOKENS.map((tok) => ({
+        ALT: () => this.CONSUME(tok),
+      })),
+    ]);
+  });
+
   public namespaceName = this.RULE("namespaceName", () => {
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.MANY(() => {
       this.CONSUME(T.Dot);
-      this.CONSUME2(T.Identifier);
+      this.SUBRULE2(this.identifierName);
     });
   });
 
@@ -52,18 +61,18 @@ export class AspecParser extends CstParser {
    * - namespace.name#Name$member
    */
   public shapeId = this.RULE("shapeId", () => {
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.OPTION(() => {
       this.MANY(() => {
         this.CONSUME(T.Dot);
-        this.CONSUME2(T.Identifier);
+        this.SUBRULE2(this.identifierName);
       });
       this.CONSUME(T.Hash);
-      this.CONSUME3(T.Identifier);
+      this.SUBRULE3(this.identifierName);
     });
     this.OPTION2(() => {
       this.CONSUME(T.Dollar);
-      this.CONSUME4(T.Identifier);
+      this.SUBRULE4(this.identifierName);
     });
   });
 
@@ -108,12 +117,10 @@ export class AspecParser extends CstParser {
       this.CONSUME(T.LParen);
       this.OPTION2(() => {
         this.OR([
-          // Sucre syntaxique Smithy : @range(min: 1, max: 10)
           {
             GATE: () => this.LA(2).tokenType === T.Colon,
             ALT: () => this.SUBRULE(this.traitObjectBody),
           },
-          // Valeur unique : @pattern("^[a-z]+$") ou @tags(["a", "b"])
           { ALT: () => this.SUBRULE(this.nodeValue) },
         ]);
       });
@@ -140,7 +147,6 @@ export class AspecParser extends CstParser {
       { ALT: () => this.CONSUME(T.Null) },
       { ALT: () => this.SUBRULE(this.arrayNode) },
       { ALT: () => this.SUBRULE(this.objectNode) },
-      // Référence à une shape utilisée comme valeur (ex: dans `operations: [GetUser]`)
       { ALT: () => this.SUBRULE(this.shapeId) },
     ]);
   });
@@ -166,7 +172,13 @@ export class AspecParser extends CstParser {
   });
 
   public objectKey = this.RULE("objectKey", () => {
-    this.OR([{ ALT: () => this.CONSUME(T.Identifier) }, { ALT: () => this.CONSUME(T.StringLiteral) }]);
+    this.OR([
+      { ALT: () => this.SUBRULE(this.identifierName) },
+      { ALT: () => this.CONSUME(T.StringLiteral) },
+      { ALT: () => this.CONSUME(T.True) },
+      { ALT: () => this.CONSUME(T.False) },
+      { ALT: () => this.CONSUME(T.Null) },
+    ]);
   });
 
   // --- Déclarations de Shapes ---
@@ -211,21 +223,21 @@ export class AspecParser extends CstParser {
       { ALT: () => this.CONSUME(T.BlobType) },
       { ALT: () => this.CONSUME(T.DocumentType) },
     ]);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
   });
 
   public memberDeclaration = this.RULE("memberDeclaration", () => {
     this.MANY(() => {
       this.SUBRULE(this.trait);
     });
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.Colon);
     this.SUBRULE(this.shapeId);
   });
 
   public structureShape = this.RULE("structureShape", () => {
     this.CONSUME(T.Structure);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.memberDeclaration);
@@ -236,7 +248,7 @@ export class AspecParser extends CstParser {
 
   public unionShape = this.RULE("unionShape", () => {
     this.CONSUME(T.Union);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.memberDeclaration);
@@ -247,7 +259,7 @@ export class AspecParser extends CstParser {
 
   public listShape = this.RULE("listShape", () => {
     this.CONSUME(T.List);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.memberDeclaration);
@@ -258,7 +270,7 @@ export class AspecParser extends CstParser {
 
   public mapShape = this.RULE("mapShape", () => {
     this.CONSUME(T.Map);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.memberDeclaration);
@@ -271,7 +283,7 @@ export class AspecParser extends CstParser {
     this.MANY(() => {
       this.SUBRULE(this.trait);
     });
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.OPTION(() => {
       this.CONSUME(T.Equals);
       this.CONSUME(T.StringLiteral);
@@ -280,7 +292,7 @@ export class AspecParser extends CstParser {
 
   public enumShape = this.RULE("enumShape", () => {
     this.CONSUME(T.Enum);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.enumMember);
@@ -291,7 +303,7 @@ export class AspecParser extends CstParser {
 
   public serviceShape = this.RULE("serviceShape", () => {
     this.CONSUME(T.Service);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.SUBRULE(this.objectNode);
   });
 
@@ -315,7 +327,7 @@ export class AspecParser extends CstParser {
 
   public operationShape = this.RULE("operationShape", () => {
     this.CONSUME(T.Operation);
-    this.CONSUME(T.Identifier);
+    this.SUBRULE(this.identifierName);
     this.CONSUME(T.LCurly);
     this.MANY(() => {
       this.SUBRULE(this.operationProperty);

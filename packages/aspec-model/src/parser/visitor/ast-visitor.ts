@@ -22,6 +22,15 @@ const BaseAspecVisitor = aspecParser.getBaseCstVisitorConstructor();
 
 type CstChildren = Record<string, (IToken | CstNode)[]>;
 
+function firstTokenOf(node: CstNode): IToken {
+  for (const children of Object.values(node.children)) {
+    const first = children[0];
+    if (!first) continue;
+    return "image" in first ? first : firstTokenOf(first);
+  }
+  throw new Error("Empty CST node");
+}
+
 export class AspecAstVisitor extends BaseAspecVisitor {
   private readonly file?: string;
 
@@ -29,6 +38,11 @@ export class AspecAstVisitor extends BaseAspecVisitor {
     super();
     this.file = file;
     this.validateVisitor();
+  }
+
+  public identifierName(ctx: CstChildren): string {
+    const first = Object.values(ctx)[0]![0] as IToken;
+    return first.image;
   }
 
   public modelFile(ctx: CstChildren): ParsedModelFile {
@@ -53,12 +67,12 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   }
 
   public namespaceName(ctx: CstChildren): string {
-    const ids = (ctx.Identifier as IToken[]).map((t) => t.image);
+    const ids = (ctx.identifierName as CstNode[]).map((n) => this.visit(n) as string);
     return ids.join(".");
   }
 
   public shapeId(ctx: CstChildren): string {
-    const ids = (ctx.Identifier as IToken[]).map((t) => t.image);
+    const ids = (ctx.identifierName as CstNode[]).map((n) => this.visit(n) as string);
     const hasHash = Boolean(ctx.Hash?.length);
     const hasDollar = Boolean(ctx.Dollar?.length);
 
@@ -77,7 +91,7 @@ export class AspecAstVisitor extends BaseAspecVisitor {
 
   public metadataStatement(ctx: CstChildren): ParsedMetadata {
     const keyNode = ctx.objectKey![0] as CstNode;
-    const keyTok = (keyNode.children.Identifier?.[0] ?? keyNode.children.StringLiteral?.[0]) as IToken;
+    const keyTok = firstTokenOf(keyNode);
     const key = this.visit(keyNode) as string;
     const value = this.visit(ctx.nodeValue![0] as CstNode) as Node;
     return { key, value, source: tokenLocation(keyTok, this.file) };
@@ -194,10 +208,14 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   }
 
   public objectKey(ctx: CstChildren): string {
-    if (ctx.Identifier?.length) {
-      return (ctx.Identifier[0] as IToken).image;
+    if (ctx.identifierName?.length) {
+      return this.visit(ctx.identifierName[0] as CstNode) as string;
     }
-    return unquoteString((ctx.StringLiteral![0] as IToken).image);
+    if (ctx.StringLiteral?.length) {
+      return unquoteString((ctx.StringLiteral[0] as IToken).image);
+    }
+    const boolOrNull = (ctx.True?.[0] ?? ctx.False?.[0] ?? ctx.Null?.[0]) as IToken;
+    return boolOrNull.image;
   }
 
   public shapeStatement(ctx: CstChildren): ParsedShape {
@@ -217,7 +235,9 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   }
 
   public simpleShape(ctx: CstChildren): ParsedShapeBody {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const typeTok = (ctx.StringType?.[0] ??
       ctx.IntegerType?.[0] ??
       ctx.LongType?.[0] ??
@@ -230,18 +250,20 @@ export class AspecAstVisitor extends BaseAspecVisitor {
 
     return {
       kind: typeTok.image as SimpleShapeKind,
-      name: nameTok.image,
+      name,
       source: tokenLocation(nameTok, this.file),
     };
   }
 
   public memberDeclaration(ctx: CstChildren): ParsedMember {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const rawTarget = this.visit(ctx.shapeId![0] as CstNode) as string;
     const traits = (ctx.trait ?? []).map((n) => this.visit(n as CstNode) as ParsedTrait);
 
     return {
-      name: nameTok.image,
+      name,
       rawTarget,
       traits,
       source: tokenLocation(nameTok, this.file),
@@ -250,12 +272,14 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   }
 
   private visitMemberContainer(kind: "structure" | "union" | "list" | "map", ctx: CstChildren): ParsedShapeBody {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const members = (ctx.memberDeclaration ?? []).map((n) => this.visit(n as CstNode) as ParsedMember);
 
     return {
       kind,
-      name: nameTok.image,
+      name,
       members,
       source: tokenLocation(nameTok, this.file),
     };
@@ -268,64 +292,61 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   public unionShape(ctx: CstChildren) {
     return this.visitMemberContainer("union", ctx);
   }
-
   public listShape(ctx: CstChildren) {
     return this.visitMemberContainer("list", ctx);
   }
-
   public mapShape(ctx: CstChildren) {
     return this.visitMemberContainer("map", ctx);
   }
-
   public enumMember(ctx: CstChildren): ParsedEnumMember {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const traits = (ctx.trait ?? []).map((n) => this.visit(n as CstNode) as ParsedTrait);
     const value = ctx.StringLiteral?.length ? unquoteString((ctx.StringLiteral[0] as IToken).image) : undefined;
-
     return {
-      name: nameTok.image,
+      name,
       value,
       traits,
       source: tokenLocation(nameTok, this.file),
     };
   }
-
   public enumShape(ctx: CstChildren): ParsedShapeBody {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const members = (ctx.enumMember ?? []).map((n) => this.visit(n as CstNode) as ParsedEnumMember);
     return {
       kind: "enum",
-      name: nameTok.image,
+      name,
       members,
       source: tokenLocation(nameTok, this.file),
     };
   }
-
   public serviceShape(ctx: CstChildren): ParsedShapeBody {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const body = this.visit(ctx.objectNode![0] as CstNode) as ObjectNode;
     return {
       kind: "service",
-      name: nameTok.image,
+      name,
       body,
       source: tokenLocation(nameTok, this.file),
     };
   }
-
   public controlStatement(ctx: CstChildren): ParsedControl {
     const dollar = ctx.Dollar![0] as IToken;
     const key = this.visit(ctx.objectKey![0] as CstNode) as string;
     const value = this.visit(ctx.nodeValue![0] as CstNode) as Node;
     return { key, value, source: tokenLocation(dollar, this.file) };
   }
-
   public inlineStructure(ctx: CstChildren): ParsedInlineStructure {
     const lCurly = ctx.LCurly![0] as IToken;
     const traits = (ctx.trait ?? []).map((n) => this.visit(n as CstNode) as ParsedTrait);
     const members = (ctx.memberDeclaration ?? []).map((n) => this.visit(n as CstNode) as ParsedMember);
     return { members, traits, source: tokenLocation(lCurly, this.file) };
   }
-
   public operationProperty(ctx: CstChildren) {
     const key = this.visit(ctx.objectKey![0] as CstNode) as string;
     if (ctx.inlineStructure?.length) {
@@ -339,9 +360,10 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       value: this.visit(ctx.nodeValue![0] as CstNode) as Node,
     };
   }
-
   public operationShape(ctx: CstChildren): ParsedShapeBody {
-    const nameTok = ctx.Identifier![0] as IToken;
+    const nameNode = ctx.identifierName![0] as CstNode;
+    const nameTok = firstTokenOf(nameNode);
+    const name = this.visit(nameNode) as string;
     const props = (ctx.operationProperty ?? []).map(
       (n) =>
         this.visit(n as CstNode) as {
@@ -350,11 +372,9 @@ export class AspecAstVisitor extends BaseAspecVisitor {
           inline?: ParsedInlineStructure;
         },
     );
-
     const entries: [string, Node][] = [];
     let inlineInput: ParsedInlineStructure | undefined;
     let inlineOutput: ParsedInlineStructure | undefined;
-
     for (const prop of props) {
       if (prop.inline) {
         if (prop.key === "input") inlineInput = prop.inline;
@@ -363,21 +383,19 @@ export class AspecAstVisitor extends BaseAspecVisitor {
         entries.push([prop.key, prop.value]);
       }
     }
-
     return {
       kind: "operation",
-      name: nameTok.image,
+      name,
       body: new ObjectNode(entries, tokenLocation(nameTok, this.file)),
       inlineInput,
       inlineOutput,
       source: tokenLocation(nameTok, this.file),
     };
   }
-
   private shapeIdLocation(node: CstNode): SourceLocation {
-    const ids = node.children.Identifier as IToken[];
-    const first = ids[0]!;
-    const last = ids[ids.length - 1]!;
+    const ids = node.children.identifierName as CstNode[];
+    const first = firstTokenOf(ids[0]!);
+    const last = firstTokenOf(ids[ids.length - 1]!);
     return {
       file: this.file,
       line: first.startLine ?? 1,

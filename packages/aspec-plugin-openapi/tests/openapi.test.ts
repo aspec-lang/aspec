@@ -132,4 +132,74 @@ describe("@aspec-lang/plugin-openapi", () => {
     const roleProp = doc.components.schemas.User.properties.role;
     expect(roleProp.nullable).toBe(true);
   });
+
+  test("generates separate OpenAPI files per service via `services` option", async () => {
+    const multiServiceAspec = `
+      $edition: "2026"
+      namespace com.baali.multi
+
+      use aspec.http#basePath
+      use aspec.http#http
+
+      structure PublicItem { @required id: String }
+      structure InternalSecret { @required token: String }
+
+      @http(method: "get", path: "/items")
+      operation ListItems { output: PublicItem }
+
+      @http(method: "post", path: "/sync")
+      operation SyncSecret { input: InternalSecret, output: InternalSecret }
+
+      @basePath("/api/v1")
+      @title("Public API")
+      service PublicService {
+        version: "1.0.0"
+        operations: [ListItems]
+      }
+
+      @basePath("/internal/v1")
+      @title("Internal API")
+      service InternalService {
+        version: "1.0.0"
+        operations: [SyncSecret]
+      }
+    `;
+
+    const workspace = await AspecWorkspace.create({
+      rootDir: process.cwd(),
+      config: {
+        edition: "2026",
+        sources: [],
+        dependencies: [],
+        plugins: {
+          "aspec-openapi": {
+            version: "3.1.0",
+            services: {
+              PublicService: "openapi.public.json",
+              InternalService: "openapi.internal.json",
+            },
+          },
+        },
+      },
+      extraPlugins: [httpPlugin, openapiPlugin],
+    });
+
+    workspace.session.addSource(multiServiceAspec, "multi.aspec");
+    const result = await workspace.build({ throwOnError: true });
+
+    const pubDoc = JSON.parse(result.artifacts.get("openapi.public.json") as string);
+    const intDoc = JSON.parse(result.artifacts.get("openapi.internal.json") as string);
+
+    expect(pubDoc.info.title).toBe("Public API");
+    expect(pubDoc.paths["/api/v1/items"]).toBeDefined();
+    expect(pubDoc.paths["/internal/v1/sync"]).toBeUndefined();
+    expect(pubDoc.components.schemas.PublicItem).toBeDefined();
+    expect(pubDoc.components.schemas.InternalSecret).toBeUndefined();
+
+    expect(intDoc.info.title).toBe("Internal API");
+    expect(intDoc.paths["/internal/v1/sync"]).toBeDefined();
+    expect(intDoc.paths["/api/v1/items"]).toBeUndefined();
+    expect(intDoc.components.schemas.InternalSecret).toBeDefined();
+    expect(intDoc.components.schemas.PublicItem).toBeUndefined();
+  });
 });
