@@ -3,7 +3,7 @@
   "displayName": "Aspec Language",
   "description": "Support du langage Aspec (coloration syntaxique et serveur LSP)",
   "version": "0.1.0",
-  "publisher": "aspec-lang",
+  "publisher": "vanetec",
   "main": "./dist/extension.js",
   "icon": "icons/icon.png",
   "repository": {
