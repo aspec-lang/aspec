@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch: # bouton "Run workflow" : teste tout sans publier
 
 permissions:
   contents: write
@@ -31,20 +32,25 @@ jobs:
       - name: Setup npm registry auth
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          registry-url: "https://npmjs.org"
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Check npm token
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami
 
       - name: Publish packages to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: bun run scripts/publish-packages.ts
-
+        run: bun run scripts/publish-packages.ts ${{ github.event_name == 'workflow_dispatch' && '--dry-run' || '' }}
 
       - name: Package VS Code extension
         working-directory: editors/vscode
         run: bun run package
 
       - name: Create GitHub Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
