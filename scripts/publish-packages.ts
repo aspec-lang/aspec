@@ -80,7 +80,7 @@ class WorkspacePublisher {
 
   private async isAlreadyPublished(name: string, version: string): Promise<boolean> {
     const encoded = name.replace("/", "%2f");
-    const response = await fetch(`https://npmjs.org{encoded}/${version}`);
+    const response = await fetch(`https://npmjs.org${encoded}/${version}`);
     return response.ok;
   }
 
