@@ -202,4 +202,56 @@ describe("@aspec-lang/plugin-openapi", () => {
     expect(intDoc.components.schemas.InternalSecret).toBeDefined();
     expect(intDoc.components.schemas.PublicItem).toBeUndefined();
   });
+
+  test("unwraps HTTP envelope output with @httpHeader + @httpBody without polluting components.schemas", async () => {
+    const envelopeAspec = `
+      $edition: "2026"
+      namespace com.baali.envelope
+
+      use aspec.http#http
+      use aspec.http#httpHeader
+      use aspec.http#httpBody
+
+      structure CreatedId {
+        @httpHeader(name: "Content-Type")
+        @default("text/plain")
+        contentType: String
+
+        @required
+        @httpBody
+        id: Uuid
+      }
+
+      @http(method: "post", path: "/items", code: 201)
+      operation CreateItem {
+        output: CreatedId
+      }
+
+      service ItemService {
+        version: "1.0.0"
+        operations: [CreateItem]
+      }
+    `;
+
+    const workspace = await AspecWorkspace.create({
+      rootDir: process.cwd(),
+      config: {
+        edition: "2026",
+        sources: [],
+        dependencies: [],
+        plugins: {
+          "aspec-openapi": { version: "3.1.0", output: "envelope.json" },
+        },
+      },
+      extraPlugins: [httpPlugin, openapiPlugin],
+    });
+
+    workspace.session.addSource(envelopeAspec, "envelope.aspec");
+    const result = await workspace.build({ throwOnError: true });
+    const doc = JSON.parse(result.artifacts.get("envelope.json") as string);
+
+    const res201 = doc.paths["/items"].post.responses["201"];
+    expect(res201.content["text/plain"].schema).toEqual({ $ref: "#/components/schemas/Uuid" });
+    expect(doc.components.schemas.CreatedId).toBeUndefined();
+  });
 });

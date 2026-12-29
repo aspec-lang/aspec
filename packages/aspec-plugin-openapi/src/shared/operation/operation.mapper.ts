@@ -1,9 +1,28 @@
 import { Prelude, RequiredTrait } from "@aspec-lang/aspec-model";
-import type { HttpBodyMode, HttpOperationBinding } from "@aspec-lang/plugin-http";
+import type { HttpBodyMode, HttpNamedParameter, HttpOperationBinding } from "@aspec-lang/plugin-http";
 import type { OpenApiSchemaMapper } from "../schema";
 import { mapOperationSecurity } from "../security";
 
-function buildMediaContent(body: HttpBodyMode, schemaMapper: OpenApiSchemaMapper): Record<string, unknown> | undefined {
+function resolveBodyContentType(body: HttpBodyMode, headers: readonly HttpNamedParameter[]): string {
+  if (body.kind === "member") {
+    const mediaNode = body.member.getTrait(Prelude.id("mediaType"))?.toNode();
+    if (mediaNode?.isStringNode()) {
+      return mediaNode.value;
+    }
+    const contentTypeHeader = headers.find((h) => h.wireName.toLowerCase() === "content-type");
+    const defaultNode = contentTypeHeader?.member.getTrait(Prelude.id("default"))?.toNode();
+    if (defaultNode?.isStringNode()) {
+      return defaultNode.value;
+    }
+  }
+  return "application/json";
+}
+
+function buildMediaContent(
+  body: HttpBodyMode,
+  schemaMapper: OpenApiSchemaMapper,
+  headers: readonly HttpNamedParameter[] = [],
+): Record<string, unknown> | undefined {
   if (body.kind === "none") return undefined;
 
   if (body.kind === "structure") {
@@ -15,8 +34,7 @@ function buildMediaContent(body: HttpBodyMode, schemaMapper: OpenApiSchemaMapper
   }
 
   if (body.kind === "member") {
-    const mediaNode = body.member.getTrait(Prelude.id("mediaType"))?.toNode();
-    const contentType = mediaNode?.isStringNode() ? mediaNode.value : "application/json";
+    const contentType = resolveBodyContentType(body, headers);
     return {
       [contentType]: {
         schema: schemaMapper.mapMember(body.member),
@@ -66,8 +84,7 @@ export function mapHttpOperationToOpenApi(
     });
   }
 
-  // Corps de la requête
-  const requestContent = buildMediaContent(binding.inputBody, schemaMapper);
+  const requestContent = buildMediaContent(binding.inputBody, schemaMapper, binding.headerParams);
   const requestBody = requestContent
     ? {
         required:
@@ -78,15 +95,15 @@ export function mapHttpOperationToOpenApi(
       }
     : undefined;
 
-  // Réponse nominale
   const responseHeaders: Record<string, unknown> = {};
   for (const outH of binding.outputHeaders) {
+    if (outH.wireName.toLowerCase() === "content-type") continue;
     responseHeaders[outH.wireName] = {
       schema: schemaMapper.mapMember(outH.member),
     };
   }
 
-  const responseContent = buildMediaContent(binding.outputBody, schemaMapper);
+  const responseContent = buildMediaContent(binding.outputBody, schemaMapper, binding.outputHeaders);
   const responses: Record<string, unknown> = {
     [String(binding.successCode)]: {
       description: `Success (${binding.successCode})`,
@@ -95,7 +112,6 @@ export function mapHttpOperationToOpenApi(
     },
   };
 
-  // Réponses d'erreur (`@error` + `@httpError`)
   for (const errBinding of binding.errors) {
     const errSchema = schemaMapper.refOrInline(errBinding.errorShape);
     const docNode = errBinding.errorShape.getTrait(Prelude.id("documentation"))?.toNode();

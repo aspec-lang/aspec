@@ -1,5 +1,5 @@
 import { AspecPluginOptionsError, Codegen, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
-import { Prelude, type ServiceShape } from "@aspec-lang/aspec-model";
+import { Prelude, StructureShape, type ServiceShape } from "@aspec-lang/aspec-model";
 import { HttpBindingResolver } from "@aspec-lang/plugin-http";
 import { resolveOpenApiDialect, type OpenApiDialect, type OpenApiVersion } from "./dialect";
 import { mapHttpOperationToOpenApi, mapServiceSecurity, OpenApiSchemaMapper } from "./shared";
@@ -11,6 +11,18 @@ export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly services?: Readonly<Record<string, unknown>>;
   readonly title?: string;
   readonly serverUrl?: string;
+}
+
+const HTTP_BINDING_TRAITS = ["aspec.http#httpPath", "aspec.http#httpQuery", "aspec.http#httpHeader", "aspec.http#httpBody", "aspec.http#httpStatus"];
+
+function isHttpBindingEnvelope(shape: StructureShape): boolean {
+  if (shape.members.size === 0) return false;
+  for (const member of shape.members.values()) {
+    if (HTTP_BINDING_TRAITS.some((t) => member.hasTrait(t))) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
@@ -51,12 +63,9 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
     const { service: singleServiceQuery, services: multiServicesMap } = context.options;
 
     if (singleServiceQuery !== undefined && multiServicesMap !== undefined) {
-      throw new AspecPluginOptionsError(
-        `Options "service" and "services" in "${OpenapiCodegen.id}" are mutually exclusive. Use only one.`,
-      );
+      throw new AspecPluginOptionsError(`Options "service" and "services" in "${OpenapiCodegen.id}" are mutually exclusive. Use only one.`);
     }
 
-    // Cas 3 : Génération d'un fichier OpenAPI isolé par service (`services: { ServiceName: "file.json" }`)
     if (multiServicesMap !== undefined) {
       const entries = Object.entries(multiServicesMap);
       if (entries.length === 0) {
@@ -65,9 +74,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
 
       for (const [serviceQuery, rawOutput] of entries) {
         if (typeof rawOutput !== "string" || rawOutput.trim().length === 0) {
-          throw new AspecPluginOptionsError(
-            `Output path for service "${serviceQuery}" in "${OpenapiCodegen.id}.services" must be a non-empty string.`,
-          );
+          throw new AspecPluginOptionsError(`Output path for service "${serviceQuery}" in "${OpenapiCodegen.id}.services" must be a non-empty string.`);
         }
         const matched = this.resolveTargetService(serviceQuery, context.services);
         const spec = this.buildSpecForServices([matched], context, dialect);
@@ -76,7 +83,6 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
       return;
     }
 
-    // Cas 2 : Filtrage sur un seul service (`service: "CatalogPublicService"`)
     if (singleServiceQuery !== undefined) {
       const matched = this.resolveTargetService(singleServiceQuery, context.services);
       const spec = this.buildSpecForServices([matched], context, dialect);
@@ -84,15 +90,12 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
       return;
     }
 
-    // Cas 1 : Mode par défaut (tous les services réunis)
     const spec = this.buildSpecForServices(context.services, context, dialect);
     context.emitArtifact(context.options.output ?? "openapi.json", JSON.stringify(spec, null, 2));
   }
 
   private resolveTargetService(query: string, availableServices: readonly ServiceShape[]): ServiceShape {
-    const matches = availableServices.filter((s) =>
-      query.includes("#") ? s.id.toString() === query : s.id.name === query,
-    );
+    const matches = availableServices.filter((s) => (query.includes("#") ? s.id.toString() === query : s.id.name === query));
 
     if (matches.length === 0) {
       const availableNames = availableServices.map((s) => s.id.toString());
@@ -125,6 +128,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
 
       for (const s of [...closure.enums, ...closure.structures, ...closure.unions, ...closure.lists, ...closure.maps]) {
         if ("isInline" in s && s.isInline) continue;
+        if (s instanceof StructureShape && isHttpBindingEnvelope(s)) continue;
         schemaMapper.registerComponent(s);
       }
 
