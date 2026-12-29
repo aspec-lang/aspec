@@ -8,7 +8,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
   if (!targetShape) return;
 
   if (value.isNullNode()) {
-    throw new AspecValidationError(`La valeur @default sur "${memberId}" ne peut pas être null (utilisez @nullable si null est autorisé).`, {
+    throw new AspecValidationError(`The @default value on "${memberId}" cannot be null (use @nullable if null is allowed).`, {
       code: "INVALID_DEFAULT_VALUE",
       location: value.source,
     });
@@ -21,7 +21,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
     case "timestamp":
     case "blob":
       if (!value.isStringNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend une chaîne (string), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects a string, got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -30,7 +30,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
     case "integer":
     case "long":
       if (!value.isNumberNode() || !Number.isInteger(value.value)) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend un entier (${targetShape.type}), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects an integer (${targetShape.type}), got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -39,7 +39,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
     case "float":
     case "double":
       if (!value.isNumberNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend un nombre (${targetShape.type}), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects a number (${targetShape.type}), got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -47,7 +47,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
       return;
     case "boolean":
       if (!value.isBooleanNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend un booléen (boolean), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects a boolean, got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -55,7 +55,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
       return;
     case "enum": {
       if (!value.isStringNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend une valeur d'énumération (string), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects an enum value (string), got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -64,7 +64,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
       const allowed = [...enumShape.entries.values()].map((e) => e.value);
       if (!allowed.includes(value.value)) {
         throw new AspecValidationError(
-          `Valeur @default "${value.value}" invalide pour "${memberId}". Valeurs attendues : ${allowed.map((v) => `"${v}"`).join(", ")}.`,
+          `Invalid @default value "${value.value}" for "${memberId}". Expected values: ${allowed.map((v) => `"${v}"`).join(", ")}.`,
           { code: "INVALID_DEFAULT_VALUE", location: value.source },
         );
       }
@@ -72,7 +72,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
     }
     case "list": {
       if (!value.isArrayNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend un tableau (array), reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects an array, got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -89,7 +89,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
     case "structure":
     case "union":
       if (!value.isObjectNode()) {
-        throw new AspecValidationError(`@default sur "${memberId}" attend un objet, reçu "${value.type}".`, {
+        throw new AspecValidationError(`@default on "${memberId}" expects an object, got "${value.type}".`, {
           code: "INVALID_DEFAULT_VALUE",
           location: value.source,
         });
@@ -98,7 +98,7 @@ function checkDefaultCompatibility(value: Node, targetShape: Shape | undefined, 
         for (const [k, v] of value.members) {
           const m = targetShape.getMember(k);
           if (!m) {
-            throw new AspecValidationError(`Propriété inconnue "${k}" dans @default sur "${memberId}".`, {
+            throw new AspecValidationError(`Unknown property "${k}" in @default on "${memberId}".`, {
               code: "INVALID_DEFAULT_VALUE",
               location: v.source,
             });

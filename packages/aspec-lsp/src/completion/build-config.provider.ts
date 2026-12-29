@@ -3,10 +3,10 @@ import type { TextDocument } from "vscode-languageserver-textdocument";
 import { CompletionItemKind, InsertTextFormat, type CompletionItem, type Position } from "vscode-languageserver/node";
 
 const ROOT_KEYS: readonly { label: string; snippet: string; detail: string }[] = [
-  { label: "edition", snippet: 'edition: "${1:2026}"', detail: "Version du langage Aspec" },
-  { label: "sources", snippet: "sources:\n  - ${1:models}", detail: "Dossiers ou fichiers .aspec à charger" },
+  { label: "edition", snippet: 'edition: "${1:2026}"', detail: "Aspec language version" },
+  { label: "sources", snippet: "sources:\n  - ${1:models}", detail: ".aspec folders or files to load" },
   { label: "dependencies", snippet: 'dependencies:\n  - "${1:@aspec-lang/plugin-http}"', detail: "Paquets ou chemins de plugins" },
-  { label: "plugins", snippet: "plugins:\n  ${1:aspec-openapi}:\n    $0", detail: "Générateurs actifs et leurs options" },
+  { label: "plugins", snippet: "plugins:\n  ${1:aspec-openapi}:\n    $0", detail: "Active generators and their options" },
 ];
 
 function findEnclosingPluginId(lines: readonly string[], currentLine: number): string | undefined {
@@ -99,7 +99,7 @@ export function provideBuildConfigCompletions(
       return [...codegens.keys()].map((id) => ({
         label: id,
         kind: CompletionItemKind.Module,
-        detail: `Générateur Aspec (${id})`,
+        detail: `Aspec generator (${id})`,
         insertText: `${id}:\n    $0`,
         insertTextFormat: InsertTextFormat.Snippet,
       }));

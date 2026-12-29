@@ -13,7 +13,7 @@ export class MetadataValidator {
     for (const meta of file.metadata) {
       if (seenKeys.has(meta.key)) {
         errors.push(
-          new AspecValidationError(`La clé de métadonnée "${meta.key}" est déclarée plusieurs fois dans ce fichier.`, {
+          new AspecValidationError(`Metadata key "${meta.key}" is declared more than once in this file.`, {
             code: "DUPLICATE_METADATA_KEY",
             location: meta.source,
           }),
@@ -37,7 +37,7 @@ export class MetadataValidator {
 
         if (existing && existing.fingerprint !== fingerprint) {
           errors.push(
-            new AspecValidationError(`Conflit sur la métadonnée globale "${meta.key}" : valeur différente définie dans un autre fichier.`, {
+            new AspecValidationError(`Conflict on global metadata "${meta.key}": a different value is defined in another file.`, {
               code: "CONFLICTING_METADATA_KEY",
               location: meta.source,
             }),

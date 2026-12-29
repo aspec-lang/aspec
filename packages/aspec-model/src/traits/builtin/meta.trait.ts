@@ -51,7 +51,7 @@ export class MetaTrait extends Trait {
     // 1. Vérifier le sélecteur
     if (this.selector && !matchesTraitSelector(this.selector, targetShape, session)) {
       throw new AspecValidationError(
-        `Le trait "@${appliedTrait.id.name}" ne peut pas être appliqué sur "${targetShape.id.toString()}" (type "${targetShape.type}"). Sélecteur attendu : "${this.selector}".`,
+        `Trait "@${appliedTrait.id.name}" cannot be applied to "${targetShape.id.toString()}" (type "${targetShape.type}"). Expected selector: "${this.selector}".`,
         { code: "INVALID_TRAIT_TARGET", location: appliedTrait.source },
       );
     }
@@ -61,7 +61,7 @@ export class MetaTrait extends Trait {
       const conflictId = ShapeId.resolve(conflictRaw, traitDefShape.id.namespace);
       const present = targetShape.getTrait(conflictId);
       if (present) {
-        throw new AspecValidationError(`Le trait "@${appliedTrait.id.name}" entre en conflit avec "@${present.id.name}" sur "${targetShape.id.toString()}".`, {
+        throw new AspecValidationError(`Trait "@${appliedTrait.id.name}" conflicts with "@${present.id.name}" on "${targetShape.id.toString()}".`, {
           code: "CONFLICTING_TRAITS",
           location: present.source,
         });

@@ -14,7 +14,7 @@ export class DuplicateShapeValidator {
       const id = ShapeId.fromParts(file.namespace, name).toString();
       if (seenIds.has(id)) {
         errors.push(
-          new AspecValidationError(`La shape "${id}" est déclarée plusieurs fois dans ce fichier.`, {
+          new AspecValidationError(`Shape "${id}" is declared more than once in this file.`, {
             code: "DUPLICATE_SHAPE",
             location: source,
           }),
@@ -48,7 +48,7 @@ export class DuplicateShapeValidator {
 
         if (seenAcrossFiles.has(id)) {
           errors.push(
-            new AspecValidationError(`La shape "${id}" est déjà définie dans un autre fichier du même namespace.`, {
+            new AspecValidationError(`Shape "${id}" is already defined in another file of the same namespace.`, {
               code: "DUPLICATE_SHAPE",
               location: shape.source,
             }),

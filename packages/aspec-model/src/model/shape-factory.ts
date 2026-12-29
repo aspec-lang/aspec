@@ -171,7 +171,7 @@ export class ShapeFactory {
       case "service": {
         const versionNode = input.body.getMember("version");
         if (!versionNode || !versionNode.isStringNode()) {
-          throw new AspecModelError(`Le service "${id.toString()}" doit définir une propriété "version" de type string.`, {
+          throw new AspecModelError(`Service "${id.toString()}" must define a "version" property of type string.`, {
             code: "MISSING_SERVICE_VERSION",
             location: input.source,
           });

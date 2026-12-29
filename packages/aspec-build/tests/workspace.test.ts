@@ -66,7 +66,7 @@ export default definePlugin({
 `;
 
 describe("AspecWorkspace & Build Core", () => {
-  test("parse aspec.build.yaml avec sources, dependencies et plugins", () => {
+  test("parses aspec.build.yaml with sources, dependencies and plugins", () => {
     const cfg = parseBuildConfig(SAMPLE_YAML, "aspec.build.yaml");
 
     expect(cfg.edition).toBe("2026");
@@ -75,7 +75,7 @@ describe("AspecWorkspace & Build Core", () => {
     expect(cfg.plugins["echo-codegen"]?.prefix).toBe("Baali");
   });
 
-  test("charge le prelude verrouillé, exécute le Codegen et produit les artefacts", async () => {
+  test("loads the locked prelude, runs the Codegen and produces the artifacts", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "aspec-build-test-"));
 
     try {

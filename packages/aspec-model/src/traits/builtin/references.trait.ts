@@ -41,7 +41,7 @@ export class ReferencesTrait extends Trait {
 
     if (this.member !== undefined && !referencedShape.hasMember(this.member)) {
       throw new AspecValidationError(
-        `Le membre "${this.member}" référencé par @references sur "${target.id.toString()}" n'existe pas dans "${referencedShape.id.toString()}".`,
+        `Member "${this.member}" referenced by @references on "${target.id.toString()}" does not exist in "${referencedShape.id.toString()}".`,
         { code: "INVALID_REFERENCES_MEMBER", location: this.source },
       );
     }

@@ -14,7 +14,7 @@ export class UnionShape extends AggregateShape {
   public override validate(): readonly AspecValidationError[] {
     if (this.members.size === 0) {
       return [
-        new AspecValidationError(`L'union "${this.id.toString()}" doit déclarer au moins un membre.`, {
+        new AspecValidationError(`Union "${this.id.toString()}" must declare at least one member.`, {
           code: "EMPTY_UNION",
           location: this.source,
         }),

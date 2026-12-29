@@ -33,7 +33,7 @@ export async function runInitCommand(rootDir: string, options: { force?: boolean
   const modelPath = resolve(modelsDir, "main.aspec");
 
   if (!options.force && (await Bun.file(configPath).exists())) {
-    printInfo(`"aspec.build.yaml" existe déjà (utilisez --force pour écraser).`);
+    printInfo(`"aspec.build.yaml" already exists (use --force to overwrite).`);
     return 1;
   }
 
@@ -41,6 +41,6 @@ export async function runInitCommand(rootDir: string, options: { force?: boolean
   await Bun.write(configPath, DEFAULT_CONFIG);
   await Bun.write(modelPath, DEFAULT_MODEL);
 
-  printSuccess(`Projet Aspec initialisé dans "${rootDir}" (aspec.build.yaml + models/main.aspec).`);
+  printSuccess(`Aspec project initialized in "${rootDir}" (aspec.build.yaml + models/main.aspec).`);
   return 0;
 }

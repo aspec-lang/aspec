@@ -50,14 +50,14 @@ export function completeOperation(request: CompletionRequest, frame: Frame): Com
 export function completeService(request: CompletionRequest, frame: Frame): CompletionItem[] {
   if (frame.phase === "value") {
     if (frame.key === "version") return [field(request, '"version"', '"${1:2026-01-01}"', "version de l'API", true, false)];
-    if (frame.key === "operations") return [field(request, "[ ]", "[$0]", "opérations", true)];
+    if (frame.key === "operations") return [field(request, "[ ]", "[$0]", "operations", true)];
     return [];
   }
   if (frame.phase === "colon" || !startsEntry(request)) return [];
 
   const items: CompletionItem[] = [];
   if (!frame.keys.has("version")) items.push(field(request, "version", 'version: "${1:2026-01-01}"', "version de l'API", true, false));
-  if (!frame.keys.has("operations")) items.push(field(request, "operations", "operations: [$0]", "opérations exposées", true));
+  if (!frame.keys.has("operations")) items.push(field(request, "operations", "operations: [$0]", "exposed operations", true));
   return items;
 }
 

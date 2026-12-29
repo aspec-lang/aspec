@@ -5,18 +5,18 @@ import { runBuildCommand, runInitCommand, runValidateCommand } from "./commands"
 const HELP_TEXT = `
 Usage: aspec <command> [options]
 
-Commandes:
-  init        Initialise un nouveau projet Aspec (aspec.build.yaml + models/main.aspec)
-  validate    Valide tous les modèles .aspec du projet
-  build       Valide le modèle, exécute les plugins et génère aspec.model.json + artefacts
+Commands:
+  init        Initialize a new Aspec project (aspec.build.yaml + models/main.aspec)
+  validate    Validate all .aspec models of the project
+  build       Validate the model, run the plugins and generate aspec.model.json + artifacts
 
 Options:
-  -p, --project <dir>   Répertoire racine du projet (défaut: ".")
-  -o, --out-dir <dir>   Dossier de sortie des artefacts (défaut: "build/aspec")
-      --clean           Supprime le dossier de sortie avant d'écrire
-  -w, --watch           Surveille les fichiers .aspec et recompile automatiquement
-      --force           Écrase les fichiers existants lors de "init"
-  -h, --help            Affiche cette aide
+  -p, --project <dir>   Project root directory (default: ".")
+  -o, --out-dir <dir>   Output folder for artifacts (default: "build/aspec")
+      --clean           Delete the output folder before writing
+  -w, --watch           Watch .aspec files and rebuild automatically
+      --force           Overwrite existing files during "init"
+  -h, --help            Show this help
 `.trim();
 
 export async function runCli(argv: readonly string[]): Promise<number> {

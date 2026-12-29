@@ -51,21 +51,21 @@ export class PaginatedTrait extends Trait {
 
     const inputShape = target.input?.target;
     if (!(inputShape instanceof StructureShape)) {
-      throw new AspecValidationError(`L'opération "${target.id.toString()}" marquée @paginated doit définir une structure "input".`, {
+      throw new AspecValidationError(`Operation "${target.id.toString()}" marked @paginated must define an "input" structure.`, {
         code: "MISSING_PAGINATION_INPUT",
         location: this.source,
       });
     }
 
     if (this.inputToken && !inputShape.hasMember(this.inputToken)) {
-      throw new AspecValidationError(`Le membre inputToken "${this.inputToken}" de @paginated est introuvable dans "${inputShape.id.toString()}".`, {
+      throw new AspecValidationError(`The inputToken member "${this.inputToken}" of @paginated was not found in "${inputShape.id.toString()}".`, {
         code: "INVALID_PAGINATION_MEMBER",
         location: this.source,
       });
     }
 
     if (this.pageSize !== undefined && !inputShape.hasMember(this.pageSize)) {
-      throw new AspecValidationError(`Le membre pageSize "${this.pageSize}" de @paginated est introuvable dans "${inputShape.id.toString()}".`, {
+      throw new AspecValidationError(`The pageSize member "${this.pageSize}" of @paginated was not found in "${inputShape.id.toString()}".`, {
         code: "INVALID_PAGINATION_MEMBER",
         location: this.source,
       });
@@ -73,21 +73,21 @@ export class PaginatedTrait extends Trait {
 
     const outputShape = target.output?.target;
     if (!(outputShape instanceof StructureShape)) {
-      throw new AspecValidationError(`L'opération "${target.id.toString()}" marquée @paginated doit définir une structure "output".`, {
+      throw new AspecValidationError(`Operation "${target.id.toString()}" marked @paginated must define an "output" structure.`, {
         code: "MISSING_PAGINATION_OUTPUT",
         location: this.source,
       });
     }
 
     if (this.outputToken && !outputShape.hasMember(this.outputToken)) {
-      throw new AspecValidationError(`Le membre outputToken "${this.outputToken}" de @paginated est introuvable dans "${outputShape.id.toString()}".`, {
+      throw new AspecValidationError(`The outputToken member "${this.outputToken}" of @paginated was not found in "${outputShape.id.toString()}".`, {
         code: "INVALID_PAGINATION_MEMBER",
         location: this.source,
       });
     }
 
     if (this.items && !outputShape.hasMember(this.items)) {
-      throw new AspecValidationError(`Le membre items "${this.items}" de @paginated est introuvable dans "${outputShape.id.toString()}".`, {
+      throw new AspecValidationError(`The items member "${this.items}" of @paginated was not found in "${outputShape.id.toString()}".`, {
         code: "INVALID_PAGINATION_MEMBER",
         location: this.source,
       });

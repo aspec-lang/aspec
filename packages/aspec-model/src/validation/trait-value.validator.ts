@@ -58,7 +58,7 @@ function validateNodeAgainstShape(
   if (!expectedShape) return true;
 
   const loc: SourceLocation = node.source;
-  const label = path ? `dans "@${traitName}" (${path})` : `dans "@${traitName}"`;
+  const label = path ? `in "@${traitName}" (${path})` : `in "@${traitName}"`;
 
   switch (expectedShape.type) {
     case "document":
@@ -69,7 +69,7 @@ function validateNodeAgainstShape(
     case "blob":
       if (!node.isStringNode()) {
         errors.push(
-          new AspecValidationError(`Attendu une chaîne de caractères ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected a string ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -82,7 +82,7 @@ function validateNodeAgainstShape(
     case "long":
       if (!node.isNumberNode() || !Number.isInteger(node.value)) {
         errors.push(
-          new AspecValidationError(`Attendu un entier (${expectedShape.type}) ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected an integer (${expectedShape.type}) ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -95,7 +95,7 @@ function validateNodeAgainstShape(
     case "double":
       if (!node.isNumberNode()) {
         errors.push(
-          new AspecValidationError(`Attendu un nombre (${expectedShape.type}) ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected a number (${expectedShape.type}) ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -107,7 +107,7 @@ function validateNodeAgainstShape(
     case "boolean":
       if (!node.isBooleanNode()) {
         errors.push(
-          new AspecValidationError(`Attendu un booléen ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected a boolean ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -119,7 +119,7 @@ function validateNodeAgainstShape(
     case "enum": {
       if (!node.isStringNode()) {
         errors.push(
-          new AspecValidationError(`Attendu une valeur d'énumération (string) ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected an enum value (string) ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -146,7 +146,7 @@ function validateNodeAgainstShape(
     case "list": {
       if (!node.isArrayNode()) {
         errors.push(
-          new AspecValidationError(`Attendu un tableau (array) ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected an array ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -172,7 +172,7 @@ function validateNodeAgainstShape(
     case "map": {
       if (!node.isObjectNode()) {
         errors.push(
-          new AspecValidationError(`Attendu un objet (map) ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected an object (map) ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -199,7 +199,7 @@ function validateNodeAgainstShape(
     case "union": {
       if (!node.isObjectNode()) {
         errors.push(
-          new AspecValidationError(`Attendu un objet ${label}, reçu "${node.type}".`, {
+          new AspecValidationError(`Expected an object ${label}, got "${node.type}".`, {
             code: "INVALID_TRAIT_VALUE_TYPE",
             location: loc,
           }),
@@ -213,7 +213,7 @@ function validateNodeAgainstShape(
       for (const [key, valNode] of node.members) {
         if (!agg.hasMember(key)) {
           errors.push(
-            new AspecValidationError(`Propriété inconnue "${key}" ${label}.`, {
+            new AspecValidationError(`Unknown property "${key}" ${label}.`, {
               code: "UNKNOWN_TRAIT_MEMBER",
               location: valNode.source,
             }),
@@ -241,7 +241,7 @@ function validateNodeAgainstShape(
 
       if (agg instanceof UnionShape && node.members.size !== 1) {
         errors.push(
-          new AspecValidationError(`Une union ${label} doit définir exactement un membre (reçu ${node.members.size}).`, {
+          new AspecValidationError(`A union ${label} must define exactly one member (got ${node.members.size}).`, {
             code: "INVALID_UNION_VALUE",
             location: loc,
           }),

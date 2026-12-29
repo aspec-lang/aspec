@@ -29,7 +29,7 @@ class RangeTrait extends Trait {
 
   public override validateShape(target: Shape): void {
     if (this.min !== undefined && this.max !== undefined && this.min > this.max) {
-      throw new AspecValidationError(`Le trait @range sur "${target.id.toString()}" a min (${this.min}) > max (${this.max}).`, { location: this.source });
+      throw new AspecValidationError(`The @range trait on "${target.id.toString()}" has min (${this.min}) > max (${this.max}).`, { location: this.source });
     }
   }
 }
@@ -76,8 +76,8 @@ operation GetProduct {
 }
 `;
 
-describe("ModelSession (Réactif & Multi-fichiers)", () => {
-  test("résout les imports, instancie les Traits typés, crée les inline shapes et notifie incrémentalement", () => {
+describe("ModelSession (Reactive & multi-file)", () => {
+  test("resolves imports, instantiates typed Traits, creates inline shapes and notifies incrementally", () => {
     const session = new ModelSession();
     session.traitRegistry.register(RangeTrait);
 

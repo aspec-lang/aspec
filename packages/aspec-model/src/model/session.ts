@@ -115,7 +115,7 @@ export class ModelSession {
 
   public upsertFile(fileId: string, file: ParsedModelFile, options: UpsertFileOptions = {}): void {
     if (this.$readonlyFiles.has(fileId)) {
-      throw new AspecModelError(`Le fichier système "${fileId}" est verrouillé en lecture seule et ne peut pas être modifié.`, {
+      throw new AspecModelError(`System file "${fileId}" is locked as read-only and cannot be modified.`, {
         code: "READONLY_SOURCE_FILE",
         location: file.source,
       });
@@ -152,7 +152,7 @@ export class ModelSession {
 
   public removeFile(fileId: string): void {
     if (this.$readonlyFiles.has(fileId)) {
-      throw new AspecModelError(`Le fichier système "${fileId}" est verrouillé en lecture seule et ne peut pas être supprimé.`, {
+      throw new AspecModelError(`System file "${fileId}" is locked as read-only and cannot be deleted.`, {
         code: "READONLY_SOURCE_FILE",
       });
     }

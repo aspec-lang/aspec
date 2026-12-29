@@ -367,7 +367,7 @@ export class WorkspaceController {
       const report = await ProjectLoader.loadIntoSession({
         roots: [rootDir],
         session: project.session,
-        onPluginLoaded: (plugin) => this.connection.console.log(`[aspec] dépendance chargée : ${plugin.id}`),
+        onPluginLoaded: (plugin) => this.connection.console.log(`[aspec] dependency loaded: ${plugin.id}`),
       });
       project.codegens = report.codegens;
 
@@ -378,7 +378,7 @@ export class WorkspaceController {
 
       for (const source of sources) {
         if (!(await stat(source).catch(() => undefined))) {
-          diagnostics.push(...DiagnosticMapper.fromUnknown(new Error(`Source introuvable : "${source}".`)));
+          diagnostics.push(...DiagnosticMapper.fromUnknown(new Error(`Source not found: "${source}".`)));
         }
       }
 

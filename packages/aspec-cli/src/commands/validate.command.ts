@@ -15,7 +15,7 @@ export async function runValidateCommand(rootDir: string): Promise<number> {
       return 1;
     }
 
-    printSuccess("Modèle valide (0 erreur)", performance.now() - start);
+    printSuccess("Model is valid (0 errors)", performance.now() - start);
     return 0;
   } catch (err) {
     printUnknownError(err, rootDir);

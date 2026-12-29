@@ -29,20 +29,20 @@ const NS = "namespace app\nuse lib#tag\n";
 
 describe("aucune suggestion", () => {
   test.each([
-    ["chaîne", `${NS}@documentation("a @| b")\nstructure A {}`],
-    ["chaîne non fermée", `${NS}structure A {}\n@tag(name: "x|`],
+    ["string", `${NS}@documentation("a @| b")\nstructure A {}`],
+    ["unterminated string", `${NS}structure A {}\n@tag(name: "x|`],
     ["commentaire ligne", `${NS}// @|`],
     ["commentaire bloc", `${NS}/* id: | */`],
-    ["nom de déclaration", `${NS}structure Us|`],
+    ["declaration name", `${NS}structure Us|`],
     ["nom de membre", `${NS}structure A {\n  na|\n}`],
-    ["après une cible", `${NS}structure A {\n  id: String |\n}`],
+    ["after a target", `${NS}structure A {\n  id: String |\n}`],
     ["namespace", `namespace ap|`],
     ["enum", `${NS}enum E {\n  |\n}`],
   ])("%s", (_, source) => expect(labels(source)).toEqual([]));
 });
 
 describe("noms de traits", () => {
-  test("respecte private et le selector", () => {
+  test("honors private and the selector", () => {
     const onStructure = labels(`${NS}@|\nstructure A {}`);
     expect(onStructure).toContain("required");
     expect(onStructure).not.toContain("hidden");
@@ -50,40 +50,40 @@ describe("noms de traits", () => {
     expect(labels(`${NS}structure A {\n  @|\n  id: String\n}`)).toContain("tag");
   });
 
-  test("un trait private reste visible dans son namespace", () => {
+  test("a private trait stays visible in its namespace", () => {
     expect(labels(`namespace app\n@trait\n@aspec.prelude#private\nstructure mine {}\n@|\nstructure A {}`)).toContain("mine");
   });
 
-  test("pas de doublon et ouverture des parenthèses", () => {
+  test("no duplicates, and parentheses are opened", () => {
     expect(labels(`${NS}@required\n@|\nstructure A {}`)).not.toContain("required");
     const tag = complete(`${NS}structure A {\n  @ta|\n  id: String\n}`).find((i) => i.label === "tag")!;
     expect((tag.textEdit as { newText: string }).newText).toBe("tag($0)");
   });
 });
 
-describe("intérieur d'un trait", () => {
+describe("inside a trait", () => {
   const inMember = (args: string) => `${NS}structure A {\n  @tag(${args}\n  id: String\n}`;
 
-  test("membres, sans ceux déjà écrits", () => {
+  test("members, excluding those already written", () => {
     expect(labels(inMember("|)"))).toEqual(["name", "mode", "nested", "flags"]);
     expect(labels(inMember('name: "a", |)'))).toEqual(["mode", "nested", "flags"]);
   });
-  test("suit le chemin", () => {
+  test("follows the path", () => {
     expect(labels(inMember("nested: { |})"))).toEqual(["enabled", "deep"]);
     expect(labels(inMember("nested: { enabled: |})"))).toEqual(["true", "false"]);
     expect(labels(inMember("nested: { deep: { level: |}})"))).toEqual(['"fast"', '"SLOW"']);
     expect(labels(inMember("flags: [|])"))).toEqual(['"fast"', '"SLOW"']);
   });
-  test("parenthèse non fermée : la suite du fichier n'est pas contaminée", () => {
+  test("unclosed parenthesis: the rest of the file is not polluted", () => {
     expect(labels(`${NS}@tag(\nstructure B {\n  x: |\n}`)).toContain("String");
   });
-  test("trait déclaré dans un document qui ne parse pas", () => {
+  test("trait declared in a document that does not parse", () => {
     expect(labels(`namespace app\n@trait\nstructure t { a: String, b: Integer }\n@t(|`)).toEqual(["a", "b"]);
   });
 });
 
 describe("cibles", () => {
-  test("types de données seulement, avec import automatique", () => {
+  test("data types only, with auto-import", () => {
     const items = complete(`${NS}structure A {\n  owner: |\n}`);
     const names = items.map((i) => i.label);
     expect(names).toContain("String");
@@ -93,13 +93,13 @@ describe("cibles", () => {
     expect(names).not.toContain("required");
     expect(items.find((i) => i.label === "User")!.additionalTextEdits![0]!.newText).toBe("\nuse lib#User");
   });
-  test("clé de map : string ou enum", () => {
+  test("map key: string or enum", () => {
     const names = labels(`${NS}map M {\n  key: |\n}`);
     expect(names).toContain("String");
     expect(names).toContain("Mode");
     expect(names).not.toContain("User");
   });
-  test("ShapeId qualifié", () => {
+  test("qualified ShapeId", () => {
     const user = complete(`${NS}structure A {\n  o: lib#U|\n}`).find((i) => i.label === "lib#User")!;
     expect(user.additionalTextEdits).toBeUndefined();
   });
@@ -114,11 +114,11 @@ describe("cibles", () => {
 });
 
 describe("racine et blocs", () => {
-  test("mots-clés", () => {
+  test("keywords", () => {
     expect(labels("|")).toEqual(["namespace", "metadata"]);
     expect(labels(`${NS}|`)).toContain("structure");
   });
-  test("clés restantes", () => {
+  test("remaining keys", () => {
     expect(labels(`${NS}operation O {\n  errors: []\n  |\n}`)).toEqual(["input", "input :=", "output", "output :="]);
     expect(labels(`${NS}list L {\n  |\n}`)).toEqual(["member"]);
   });

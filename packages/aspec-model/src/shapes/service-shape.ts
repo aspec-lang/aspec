@@ -32,7 +32,7 @@ export class ServiceShape extends Shape {
       const target = opRef.target;
       if (!target) {
         errors.push(
-          new AspecValidationError(`Référence non résolue "${opRef.id.toString()}" (opération du service "${this.id.toString()}").`, {
+          new AspecValidationError(`Unresolved reference "${opRef.id.toString()}" (operation of service "${this.id.toString()}").`, {
             code: "UNRESOLVED_REFERENCE",
             location: opRef.source,
           }),
@@ -42,7 +42,7 @@ export class ServiceShape extends Shape {
       if (!ShapeVisibility.canReference(target, this.id.namespace)) {
         errors.push(
           new AspecValidationError(
-            `La shape privée "${target.id.toString()}" (@private) ne peut pas être référencée depuis le namespace "${this.id.namespace}".`,
+            `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
             { code: "PRIVATE_SHAPE_ACCESS", location: opRef.source },
           ),
         );
@@ -50,7 +50,7 @@ export class ServiceShape extends Shape {
       if (!(target instanceof OperationShape)) {
         errors.push(
           new AspecValidationError(
-            `La shape "${target.id.toString()}" dans "operations" de "${this.id.toString()}" doit être une opération (reçu "${target.type}").`,
+            `Shape "${target.id.toString()}" in "operations" of "${this.id.toString()}" must be an operation (got "${target.type}").`,
             { code: "INVALID_SERVICE_OPERATION_TARGET", location: opRef.source },
           ),
         );

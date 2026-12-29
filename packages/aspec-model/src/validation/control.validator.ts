@@ -22,7 +22,7 @@ export class ControlStatementValidator {
     for (const ctrl of file.controls) {
       if (seenKeys.has(ctrl.key)) {
         errors.push(
-          new AspecValidationError(`Instruction de contrôle "$${ctrl.key}" dupliquée dans ce fichier.`, {
+          new AspecValidationError(`Duplicate control statement "$${ctrl.key}" in this file.`, {
             code: "DUPLICATE_CONTROL_STATEMENT",
             location: ctrl.source,
           }),
@@ -33,7 +33,7 @@ export class ControlStatementValidator {
 
       if (ctrl.key !== "edition") {
         errors.push(
-          new AspecValidationError(`Instruction de contrôle inconnue "$${ctrl.key}".`, {
+          new AspecValidationError(`Unknown control statement "$${ctrl.key}".`, {
             code: "UNKNOWN_CONTROL_STATEMENT",
             location: ctrl.source,
           }),
@@ -43,7 +43,7 @@ export class ControlStatementValidator {
 
       if (!ctrl.value.isStringNode()) {
         errors.push(
-          new AspecValidationError(`La valeur de "$edition" doit être une chaîne de caractères (ex: "2026"), reçu "${ctrl.value.type}".`, {
+          new AspecValidationError(`The value of "$edition" must be a string (e.g. "2026"), got "${ctrl.value.type}".`, {
             code: "INVALID_EDITION_TYPE",
             location: ctrl.value.source,
           }),
@@ -53,7 +53,7 @@ export class ControlStatementValidator {
 
       if (!SUPPORTED_EDITIONS.has(ctrl.value.value)) {
         errors.push(
-          new AspecValidationError(`Édition Aspec non supportée : "${ctrl.value.value}". Éditions supportées : ${[...SUPPORTED_EDITIONS].join(", ")}.`, {
+          new AspecValidationError(`Unsupported Aspec edition: "${ctrl.value.value}". Supported editions: ${[...SUPPORTED_EDITIONS].join(", ")}.`, {
             code: "UNSUPPORTED_EDITION",
             location: ctrl.value.source,
           }),

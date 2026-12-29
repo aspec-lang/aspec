@@ -63,7 +63,7 @@ service UserService {
 `;
 
 describe("@aspec-lang/plugin-openapi", () => {
-  test("génère une spécification OpenAPI 3.1.0 complète", async () => {
+  test("generates a complete OpenAPI 3.1.0 specification", async () => {
     const workspace = await AspecWorkspace.create({
       rootDir: process.cwd(),
       config: {
@@ -106,7 +106,7 @@ describe("@aspec-lang/plugin-openapi", () => {
     expect(roleProp.anyOf).toEqual([{ $ref: "#/components/schemas/UserRole" }, { type: "null" }]);
   });
 
-  test("génère une spécification OpenAPI 3.0.3 avec le dialecte 3.0", async () => {
+  test("generates an OpenAPI 3.0.3 specification with the 3.0 dialect", async () => {
     const workspace = await AspecWorkspace.create({
       rootDir: process.cwd(),
       config: {

@@ -14,7 +14,7 @@ export class ListShape extends AggregateShape {
   public get member(): MemberShape {
     const m = this.getMember("member");
     if (!m) {
-      throw new AspecModelError(`La ListShape "${this.id.toString()}" doit définir un membre "member".`, {
+      throw new AspecModelError(`ListShape "${this.id.toString()}" must define a "member" member.`, {
         code: "MISSING_LIST_MEMBER",
         location: this.source,
       });
@@ -27,7 +27,7 @@ export class ListShape extends AggregateShape {
 
     if (!this.hasMember("member")) {
       errors.push(
-        new AspecValidationError(`La liste "${this.id.toString()}" doit définir un membre "member".`, {
+        new AspecValidationError(`List "${this.id.toString()}" must define a "member" member.`, {
           code: "MISSING_LIST_MEMBER",
           location: this.source,
         }),
@@ -37,7 +37,7 @@ export class ListShape extends AggregateShape {
     for (const [name, member] of this.members) {
       if (name !== "member") {
         errors.push(
-          new AspecValidationError(`Membre inattendu "${name}" dans la liste "${this.id.toString()}". Seul "member" est autorisé.`, {
+          new AspecValidationError(`Unexpected member "${name}" in list "${this.id.toString()}". Only "member" is allowed.`, {
             code: "UNEXPECTED_AGGREGATE_MEMBER",
             location: member.source,
           }),

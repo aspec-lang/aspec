@@ -24,28 +24,28 @@ export function parseBuildConfig(yamlContent: string, file?: string): AspecBuild
   }
 
   if (!isRecord(raw)) {
-    throw new AspecConfigError("Le fichier de configuration doit contenir un objet YAML.", file);
+    throw new AspecConfigError("The configuration file must contain a YAML object.", file);
   }
 
   const edition = raw.edition;
   if (typeof edition !== "string" || edition.trim().length === 0) {
-    throw new AspecConfigError(`Le champ "edition" (ex: "2026") est requis.`, file);
+    throw new AspecConfigError(`The "edition" field (e.g. "2026") is required.`, file);
   }
 
   const rawSources = raw.sources;
   if (!Array.isArray(rawSources) || rawSources.length === 0 || !rawSources.every((item) => typeof item === "string" && item.trim().length > 0)) {
-    throw new AspecConfigError(`Le champ "sources" doit être un tableau non vide de chemins (ex: ["models"]).`, file);
+    throw new AspecConfigError(`The "sources" field must be a non-empty array of paths (e.g. ["models"]).`, file);
   }
 
   const rawDeps = raw.dependencies ?? [];
   if (!Array.isArray(rawDeps) || !rawDeps.every((d) => typeof d === "string" && d.trim().length > 0)) {
-    throw new AspecConfigError(`Le champ "dependencies" doit être une liste de noms de paquets ou de chemins locaux.`, file);
+    throw new AspecConfigError(`The "dependencies" field must be a list of package names or local paths.`, file);
   }
 
   const plugins: Record<string, Record<string, unknown>> = {};
   if (raw.plugins !== undefined) {
     if (!isRecord(raw.plugins)) {
-      throw new AspecConfigError(`Le champ "plugins" doit être un objet indexé par l'identifiant du générateur.`, file);
+      throw new AspecConfigError(`The "plugins" field must be an object indexed by generator identifier.`, file);
     }
     for (const [codegenId, pluginOpts] of Object.entries(raw.plugins)) {
       if (pluginOpts === undefined || pluginOpts === null) {
@@ -53,7 +53,7 @@ export function parseBuildConfig(yamlContent: string, file?: string): AspecBuild
       } else if (isRecord(pluginOpts)) {
         plugins[codegenId] = pluginOpts;
       } else {
-        throw new AspecConfigError(`plugins["${codegenId}"] doit être un objet d'options.`, file);
+        throw new AspecConfigError(`plugins["${codegenId}"] must be an options object.`, file);
       }
     }
   }
@@ -71,7 +71,7 @@ export async function loadBuildConfig(rootDir: string, configFileName = "aspec.b
   const file = Bun.file(fullPath);
 
   if (!(await file.exists())) {
-    throw new AspecConfigError(`Fichier de configuration introuvable : "${fullPath}".`, fullPath);
+    throw new AspecConfigError(`Configuration file not found: "${fullPath}".`, fullPath);
   }
 
   const content = await file.text();

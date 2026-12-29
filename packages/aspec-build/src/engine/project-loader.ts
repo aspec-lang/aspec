@@ -82,7 +82,7 @@ export class ProjectLoader {
         for (const [codegenId, rawOpts] of Object.entries(config.plugins)) {
           const ctor = codegens.get(codegenId);
           if (!ctor) {
-            report(new AspecConfigError(`Générateur inconnu "${codegenId}" dans "plugins". Ajoutez le paquet correspondant dans "dependencies".`, configPath));
+            report(new AspecConfigError(`Unknown generator "${codegenId}" in "plugins". Add the matching package to "dependencies".`, configPath));
             continue;
           }
           try {

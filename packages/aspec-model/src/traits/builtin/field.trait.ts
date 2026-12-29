@@ -55,14 +55,14 @@ export class FieldTrait extends Trait {
 
     if (!Number.isInteger(this.number) || this.number < MIN_FIELD_NUMBER || this.number > MAX_FIELD_NUMBER) {
       throw new AspecValidationError(
-        `Le numéro de champ ${this.number} dans @field sur "${target.id.toString()}" doit être compris entre ${MIN_FIELD_NUMBER} et ${MAX_FIELD_NUMBER}.`,
+        `Field number ${this.number} in @field on "${target.id.toString()}" must be between ${MIN_FIELD_NUMBER} and ${MAX_FIELD_NUMBER}.`,
         { code: "INVALID_FIELD_NUMBER", location: this.source },
       );
     }
 
     if (this.number >= RESERVED_RANGE_START && this.number <= RESERVED_RANGE_END) {
       throw new AspecValidationError(
-        `Le numéro de champ ${this.number} dans @field sur "${target.id.toString()}" est dans la plage réservée (${RESERVED_RANGE_START}..${RESERVED_RANGE_END}).`,
+        `Field number ${this.number} in @field on "${target.id.toString()}" is in the reserved range (${RESERVED_RANGE_START}..${RESERVED_RANGE_END}).`,
         { code: "RESERVED_SYSTEM_FIELD_NUMBER", location: this.source },
       );
     }

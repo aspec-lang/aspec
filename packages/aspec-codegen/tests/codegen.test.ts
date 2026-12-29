@@ -43,7 +43,7 @@ service ShopService {
 `;
 
 describe("@aspec-lang/aspec-codegen", () => {
-  test("NamingConvention formate les identifiants et échappe les mots réservés", () => {
+  test("NamingConvention formats identifiers and escapes reserved words", () => {
     expect(NamingConvention.toPascalCase("get_user_by_id")).toBe("GetUserById");
     expect(NamingConvention.toCamelCase("GetUserById")).toBe("getUserById");
     expect(NamingConvention.toSnakeCase("userId")).toBe("user_id");
@@ -55,7 +55,7 @@ describe("@aspec-lang/aspec-codegen", () => {
     expect(NamingConvention.escapeReservedWord("name", reserved)).toBe("name");
   });
 
-  test("CodeWriter gère l'indentation et déduplique les imports", () => {
+  test("CodeWriter handles indentation and deduplicates imports", () => {
     const writer = new CodeWriter({
       renderImports: (imports) => [...imports.entries()].map(([from, syms]) => `import { ${[...syms].join(", ")} } from "${from}";`),
     });
@@ -74,7 +74,7 @@ describe("@aspec-lang/aspec-codegen", () => {
     expect(output).toContain("  user: User;");
   });
 
-  test("ServiceClosure extrait uniquement les shapes atteignables, détecte les cycles et exécute DirectedCodegen", async () => {
+  test("ServiceClosure extracts only reachable shapes, detects cycles and runs DirectedCodegen", async () => {
     const session = new ModelSession(undefined, { minimalPrelude: false });
     session.upsertFile(Prelude.uri, parseAspec(Prelude.text, Prelude.uri), { readonly: true });
     session.addSource(MODEL, "shop.aspec");

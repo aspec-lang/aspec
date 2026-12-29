@@ -108,7 +108,7 @@ export class AspecWorkspace {
     const configFile = resolve(this.rootDir, "aspec.build.yaml");
     for (const codegenId of Object.keys(this.config.plugins)) {
       if (!this.$codegens.has(codegenId)) {
-        throw new AspecConfigError(`Générateur inconnu "${codegenId}" dans "plugins". Ajoutez le paquet correspondant dans "dependencies".`, configFile);
+        throw new AspecConfigError(`Unknown generator "${codegenId}" in "plugins". Add the matching package to "dependencies".`, configFile);
       }
     }
 

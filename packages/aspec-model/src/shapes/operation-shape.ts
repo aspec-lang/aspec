@@ -36,7 +36,7 @@ export class OperationShape extends Shape {
       const target = ref.target;
       if (!target) {
         errors.push(
-          new AspecValidationError(`Référence non résolue "${ref.id.toString()}" (${role} de "${this.id.toString()}").`, {
+          new AspecValidationError(`Unresolved reference "${ref.id.toString()}" (${role} of "${this.id.toString()}").`, {
             code: "UNRESOLVED_REFERENCE",
             location: ref.source,
           }),
@@ -46,14 +46,14 @@ export class OperationShape extends Shape {
       if (!ShapeVisibility.canReference(target, this.id.namespace)) {
         errors.push(
           new AspecValidationError(
-            `La shape privée "${target.id.toString()}" (@private) ne peut pas être référencée depuis le namespace "${this.id.namespace}".`,
+            `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
             { code: "PRIVATE_SHAPE_ACCESS", location: ref.source },
           ),
         );
       }
       if (!(target instanceof StructureShape)) {
         errors.push(
-          new AspecValidationError(`La propriété "${role}" de l'opération "${this.id.toString()}" doit cibler une structure (reçu "${target.type}").`, {
+          new AspecValidationError(`Property "${role}" of operation "${this.id.toString()}" must target a structure (got "${target.type}").`, {
             code: "INVALID_OPERATION_IO_TARGET",
             location: ref.source,
           }),
@@ -68,7 +68,7 @@ export class OperationShape extends Shape {
       const target = errRef.target;
       if (!target) {
         errors.push(
-          new AspecValidationError(`Référence non résolue "${errRef.id.toString()}" (erreur de "${this.id.toString()}").`, {
+          new AspecValidationError(`Unresolved reference "${errRef.id.toString()}" (error of "${this.id.toString()}").`, {
             code: "UNRESOLVED_REFERENCE",
             location: errRef.source,
           }),
@@ -78,7 +78,7 @@ export class OperationShape extends Shape {
       if (!ShapeVisibility.canReference(target, this.id.namespace)) {
         errors.push(
           new AspecValidationError(
-            `La shape privée "${target.id.toString()}" (@private) ne peut pas être référencée depuis le namespace "${this.id.namespace}".`,
+            `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
             { code: "PRIVATE_SHAPE_ACCESS", location: errRef.source },
           ),
         );
@@ -86,7 +86,7 @@ export class OperationShape extends Shape {
       if (!(target instanceof StructureShape) || !target.hasTrait("aspec.prelude#error")) {
         errors.push(
           new AspecValidationError(
-            `La shape "${target.id.toString()}" dans "errors" de "${this.id.toString()}" doit être une structure marquée avec "@error".`,
+            `Shape "${target.id.toString()}" in "errors" of "${this.id.toString()}" must be a structure marked with "@error".`,
             { code: "INVALID_OPERATION_ERROR_TARGET", location: errRef.source },
           ),
         );

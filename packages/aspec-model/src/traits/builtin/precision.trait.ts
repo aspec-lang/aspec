@@ -35,7 +35,7 @@ export class PrecisionTrait extends Trait {
 
   public override validateShape(target: Shape): void {
     if (!Number.isInteger(this.digits) || this.digits < 1) {
-      throw new AspecValidationError(`Le champ "digits" (${this.digits}) de @precision sur "${target.id.toString()}" doit être un entier >= 1.`, {
+      throw new AspecValidationError(`The "digits" field (${this.digits}) of @precision on "${target.id.toString()}" must be an integer >= 1.`, {
         code: "INVALID_PRECISION",
         location: this.source,
       });
@@ -43,7 +43,7 @@ export class PrecisionTrait extends Trait {
 
     if (!Number.isInteger(this.scale) || this.scale < 0 || this.scale > this.digits) {
       throw new AspecValidationError(
-        `Le champ "scale" (${this.scale}) de @precision sur "${target.id.toString()}" doit être compris entre 0 et digits (${this.digits}).`,
+        `The "scale" field (${this.scale}) of @precision on "${target.id.toString()}" must be between 0 and digits (${this.digits}).`,
         { code: "INVALID_PRECISION", location: this.source },
       );
     }

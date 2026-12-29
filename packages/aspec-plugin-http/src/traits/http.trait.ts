@@ -56,11 +56,11 @@ export class HttpTrait extends Trait {
    */
   public extractPathLabels(): string[] {
     if (!this.path.startsWith("/")) {
-      throw new AspecValidationError(`Le chemin HTTP "${this.path}" dans @http doit commencer par "/".`, { code: "INVALID_HTTP_PATH", location: this.source });
+      throw new AspecValidationError(`The HTTP path "${this.path}" in @http must start with "/".`, { code: "INVALID_HTTP_PATH", location: this.source });
     }
 
     if (this.path.includes("?")) {
-      throw new AspecValidationError(`Le chemin HTTP "${this.path}" ne doit pas contenir de "?" (utilisez @httpQuery sur les membres d'entrée).`, {
+      throw new AspecValidationError(`The HTTP path "${this.path}" must not contain "?" (use @httpQuery on input members).`, {
         code: "INVALID_HTTP_PATH",
         location: this.source,
       });
@@ -75,7 +75,7 @@ export class HttpTrait extends Trait {
       const close = this.path.indexOf("}", cursor);
 
       if (close !== -1 && (open === -1 || close < open)) {
-        throw new AspecValidationError(`Accolade fermante "}" inattendue dans le chemin HTTP "${this.path}".`, {
+        throw new AspecValidationError(`Unexpected closing brace "}" in HTTP path "${this.path}".`, {
           code: "INVALID_HTTP_PATH",
           location: this.source,
         });
@@ -84,7 +84,7 @@ export class HttpTrait extends Trait {
       if (open === -1) break;
 
       if (close === -1) {
-        throw new AspecValidationError(`Accolade ouvrante "{" non fermée dans le chemin HTTP "${this.path}".`, {
+        throw new AspecValidationError(`Unclosed opening brace "{" in HTTP path "${this.path}".`, {
           code: "INVALID_HTTP_PATH",
           location: this.source,
         });
@@ -92,14 +92,14 @@ export class HttpTrait extends Trait {
 
       const rawLabel = this.path.slice(open + 1, close).trim();
       if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(rawLabel)) {
-        throw new AspecValidationError(`Paramètre de chemin invalide "{${rawLabel}}" dans "${this.path}".`, {
+        throw new AspecValidationError(`Invalid path parameter "{${rawLabel}}" in "${this.path}".`, {
           code: "INVALID_HTTP_PATH",
           location: this.source,
         });
       }
 
       if (seen.has(rawLabel)) {
-        throw new AspecValidationError(`Paramètre de chemin "{${rawLabel}}" dupliqué dans "${this.path}".`, {
+        throw new AspecValidationError(`Duplicate path parameter "{${rawLabel}}" in "${this.path}".`, {
           code: "DUPLICATE_HTTP_PATH_LABEL",
           location: this.source,
         });
@@ -118,7 +118,7 @@ export class HttpTrait extends Trait {
 
     if (!Number.isInteger(this.code) || this.code < 100 || this.code > 599) {
       throw new AspecValidationError(
-        `Code de statut HTTP invalide (${this.code}) dans @http sur "${target.id.toString()}". Attendu un entier entre 100 et 599.`,
+        `Invalid HTTP status code (${this.code}) in @http on "${target.id.toString()}". Expected an integer between 100 and 599.`,
         { code: "INVALID_HTTP_STATUS", location: this.source },
       );
     }
@@ -139,7 +139,7 @@ export class HttpTrait extends Trait {
           boundPathMembers.set(effectiveName, member);
 
           if (!member.hasTrait(RequiredTrait)) {
-            throw new AspecValidationError(`Le membre "${member.id.toString()}" marqué @httpPath doit également porter "@required".`, {
+            throw new AspecValidationError(`Member "${member.id.toString()}" marked @httpPath must also have "@required".`, {
               code: "HTTP_PATH_MEMBER_NOT_REQUIRED",
               location: member.source,
             });
@@ -149,7 +149,7 @@ export class HttpTrait extends Trait {
         if (member.hasTrait(HttpBodyTrait)) {
           inputBodyCount++;
           if (inputBodyCount > 1) {
-            throw new AspecValidationError(`Un seul membre de "${inputShape.id.toString()}" peut porter "@httpBody".`, {
+            throw new AspecValidationError(`Only one member of "${inputShape.id.toString()}" can have "@httpBody".`, {
               code: "MULTIPLE_HTTP_BODY_MEMBERS",
               location: member.source,
             });
@@ -162,7 +162,7 @@ export class HttpTrait extends Trait {
     for (const label of pathLabels) {
       if (!boundPathMembers.has(label)) {
         throw new AspecValidationError(
-          `Le paramètre de chemin "{${label}}" de "${this.path}" n'est lié à aucun membre @httpPath dans l'input de "${target.id.toString()}".`,
+          `Path parameter "{${label}}" of "${this.path}" is not bound to any @httpPath member in the input of "${target.id.toString()}".`,
           { code: "UNBOUND_HTTP_PATH_LABEL", location: this.source },
         );
       }
@@ -173,7 +173,7 @@ export class HttpTrait extends Trait {
     for (const [label, member] of boundPathMembers) {
       if (!labelSet.has(label)) {
         throw new AspecValidationError(
-          `Le membre "${member.id.toString()}" porte @httpPath("${label}"), mais "{${label}}" est absent du chemin "${this.path}".`,
+          `Member "${member.id.toString()}" has @httpPath("${label}"), but "{${label}}" is missing from path "${this.path}".`,
           { code: "ORPHAN_HTTP_PATH_MEMBER", location: member.source },
         );
       }
@@ -186,7 +186,7 @@ export class HttpTrait extends Trait {
         if (member.hasTrait(HttpBodyTrait)) {
           outputBodyCount++;
           if (outputBodyCount > 1) {
-            throw new AspecValidationError(`Un seul membre de "${outputShape.id.toString()}" peut porter "@httpBody".`, {
+            throw new AspecValidationError(`Only one member of "${outputShape.id.toString()}" can have "@httpBody".`, {
               code: "MULTIPLE_HTTP_BODY_MEMBERS",
               location: member.source,
             });

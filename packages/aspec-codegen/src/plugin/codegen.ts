@@ -72,7 +72,7 @@ export function resolveCodegenOptions(
 
   for (const key of Object.keys(rawOptions)) {
     if (!(key in schema)) {
-      throw new AspecPluginOptionsError(`Option inconnue "${key}" pour le plugin "${codegenId}".`, configFile);
+      throw new AspecPluginOptionsError(`Unknown option "${key}" for plugin "${codegenId}".`, configFile);
     }
   }
 
@@ -81,21 +81,21 @@ export function resolveCodegenOptions(
 
     if (val === undefined) {
       if (prop.required) {
-        throw new AspecPluginOptionsError(`Option obligatoire "${key}" manquante pour le plugin "${codegenId}".`, configFile);
+        throw new AspecPluginOptionsError(`Missing required option "${key}" for plugin "${codegenId}".`, configFile);
       }
       continue;
     }
 
     if (!matchesSchemaType(val, prop.type)) {
       throw new AspecPluginOptionsError(
-        `Option "${key}" du plugin "${codegenId}" : attendu "${prop.type}", reçu "${Array.isArray(val) ? "array" : typeof val}".`,
+        `Option "${key}" of plugin "${codegenId}": expected "${prop.type}", got "${Array.isArray(val) ? "array" : typeof val}".`,
         configFile,
       );
     }
 
     if (prop.enum && !prop.enum.includes(val as string | number)) {
       throw new AspecPluginOptionsError(
-        `Valeur invalide "${String(val)}" pour "${key}" du plugin "${codegenId}". Valeurs attendues : ${prop.enum.join(", ")}.`,
+        `Invalid value "${String(val)}" for "${key}" of plugin "${codegenId}". Expected values: ${prop.enum.join(", ")}.`,
         configFile,
       );
     }

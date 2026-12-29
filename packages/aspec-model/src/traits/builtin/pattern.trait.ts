@@ -36,7 +36,7 @@ export class PatternTrait extends Trait {
       this.getRegex();
     } catch (err) {
       throw new AspecValidationError(
-        `Expression régulière invalide "${this.pattern}" dans @pattern sur "${target.id.toString()}" : ${err instanceof Error ? err.message : String(err)}`,
+        `Invalid regular expression "${this.pattern}" in @pattern on "${target.id.toString()}": ${err instanceof Error ? err.message : String(err)}`,
         { code: "INVALID_PATTERN_REGEX", location: this.source },
       );
     }
@@ -54,7 +54,7 @@ export class PatternTrait extends Trait {
 
     if (!regex.test(value.value)) {
       throw new AspecValidationError(
-        `La valeur "${value.value}" de "${context.path}" dans "@${context.traitName}" ne respecte pas le motif /${this.pattern}/.`,
+        `Value "${value.value}" of "${context.path}" in "@${context.traitName}" does not match the pattern /${this.pattern}/.`,
         { code: "PATTERN_MISMATCH", location: value.source },
       );
     }

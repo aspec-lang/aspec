@@ -86,7 +86,7 @@ export abstract class Shape implements FromSourceLocation {
     const trait = this.getTrait(traitOrId as any);
     if (!trait) {
       const key = this.resolveTraitKey(traitOrId);
-      throw new AspecModelError(`La shape "${this.id.toString()}" ne possède pas le trait "${key}".`, { code: "MISSING_TRAIT", location: this.source });
+      throw new AspecModelError(`Shape "${this.id.toString()}" does not have the trait "${key}".`, { code: "MISSING_TRAIT", location: this.source });
     }
     return trait;
   }

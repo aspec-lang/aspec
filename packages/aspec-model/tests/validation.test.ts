@@ -25,7 +25,7 @@ class RangeTrait extends Trait {
 
   public override validateShape(target: Shape): void {
     if (this.min !== undefined && this.max !== undefined && this.min > this.max) {
-      throw new AspecValidationError(`min (${this.min}) ne peut pas être supérieur à max (${this.max}) sur "${target.id.toString()}".`, {
+      throw new AspecValidationError(`min (${this.min}) cannot be greater than max (${this.max}) on "${target.id.toString()}".`, {
         code: "INVALID_RANGE",
         location: this.source,
       });
@@ -33,8 +33,8 @@ class RangeTrait extends Trait {
   }
 }
 
-describe("ModelValidator (Validation sémantique & incrémentale)", () => {
-  test("détecte les références inconnues, les faux traits et exécute Trait.validateShape()", () => {
+describe("ModelValidator (Semantic & incremental validation)", () => {
+  test("detects unknown references and fake traits, and runs Trait.validateShape()", () => {
     const session = new ModelSession();
     session.traitRegistry.register(RangeTrait);
     const validator = new ModelValidator();

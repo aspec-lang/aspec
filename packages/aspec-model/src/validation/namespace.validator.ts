@@ -25,7 +25,7 @@ export class NamespaceValidator {
       const isReserved = RESERVED_NAMESPACE_PREFIXES.some((prefix) => ns === prefix || ns.startsWith(`${prefix}.`));
       if (isReserved) {
         errors.push(
-          new AspecValidationError(`Le namespace "${ns}" est réservé au système Aspec et ne peut pas être déclaré dans un fichier utilisateur.`, {
+          new AspecValidationError(`Namespace "${ns}" is reserved for the Aspec system and cannot be declared in a user file.`, {
             code: "RESERVED_NAMESPACE",
             location: file.source,
           }),

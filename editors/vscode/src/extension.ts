@@ -97,7 +97,7 @@ export function activate(context: vscode.ExtensionContext): void {
     pending = setTimeout(() => {
       restarting = restarting
         .then(() => languageClient.restart())
-        .catch((error) => void vscode.window.showErrorMessage(`Aspec : redémarrage impossible (${error})`));
+        .catch((error) => void vscode.window.showErrorMessage(`Aspec: restart failed (${error})`));
     }, 300);
   };
 

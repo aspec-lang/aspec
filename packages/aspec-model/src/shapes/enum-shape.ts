@@ -28,7 +28,7 @@ export class EnumShape extends Shape {
 
     if (this.entries.size === 0) {
       errors.push(
-        new AspecValidationError(`L'énumération "${this.id.toString()}" doit déclarer au moins une valeur.`, {
+        new AspecValidationError(`Enum "${this.id.toString()}" must declare at least one value.`, {
           code: "EMPTY_ENUM",
           location: this.source,
         }),
@@ -40,7 +40,7 @@ export class EnumShape extends Shape {
     for (const entry of this.entries.values()) {
       if (seenValues.has(entry.value)) {
         errors.push(
-          new AspecValidationError(`La valeur d'énumération "${entry.value}" est dupliquée dans "${this.id.toString()}".`, {
+          new AspecValidationError(`Enum value "${entry.value}" is duplicated in "${this.id.toString()}".`, {
             code: "DUPLICATE_ENUM_VALUE",
             location: entry.source,
           }),

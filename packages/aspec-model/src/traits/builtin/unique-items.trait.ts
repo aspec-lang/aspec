@@ -26,7 +26,7 @@ export class UniqueItemsTrait extends Trait {
     for (const element of value.elements) {
       const fingerprint = JSON.stringify(element.toJson());
       if (seen.has(fingerprint)) {
-        throw new AspecValidationError(`Élément en double détecté dans "${context.path}" de "@${context.traitName}" (contrainte @uniqueItems).`, {
+        throw new AspecValidationError(`Duplicate item found in "${context.path}" of "@${context.traitName}" (@uniqueItems constraint).`, {
           code: "DUPLICATE_LIST_ITEM",
           location: element.source,
         });

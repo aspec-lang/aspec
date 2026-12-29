@@ -29,10 +29,10 @@ async function executeBuildOnce(workspace: AspecWorkspace, outDir: string, clean
     const targetPath = resolve(outDir, relPath);
     await mkdir(dirname(targetPath), { recursive: true });
     await Bun.write(targetPath, content);
-    printInfo(`Écrit : ${relPath}`);
+    printInfo(`Wrote: ${relPath}`);
   }
 
-  printSuccess(`Build terminé (${result.artifacts.size} artefact${result.artifacts.size > 1 ? "s" : ""})`, performance.now() - start);
+  printSuccess(`Build completed (${result.artifacts.size} artifact${result.artifacts.size > 1 ? "s" : ""})`, performance.now() - start);
   return true;
 }
 
@@ -52,7 +52,7 @@ export async function runBuildCommand(rootDir: string, options: BuildCommandOpti
     return ok ? 0 : 1;
   }
 
-  printInfo(`Mode watch actif sur ${workspace.config.sources.join(", ")}... (Ctrl+C pour quitter)`);
+  printInfo(`Watching ${workspace.config.sources.join(", ")}... (Ctrl+C to quit)`);
 
   let timer: Timer | undefined;
   const triggerRebuild = () => {

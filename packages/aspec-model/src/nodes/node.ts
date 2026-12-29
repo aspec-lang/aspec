@@ -44,7 +44,7 @@ export abstract class Node implements FromSourceLocation {
 
   public expectStringNode(message?: string): StringNode {
     if (!this.isStringNode()) {
-      throw new AspecModelError(message ?? `Attendu une chaîne de caractères (string), reçu "${this.type}".`, {
+      throw new AspecModelError(message ?? `Expected a string, got "${this.type}".`, {
         code: "EXPECTED_STRING_NODE",
         location: this.source,
       });
@@ -54,28 +54,28 @@ export abstract class Node implements FromSourceLocation {
 
   public expectNumberNode(message?: string): NumberNode {
     if (!this.isNumberNode()) {
-      throw new AspecModelError(message ?? `Attendu un nombre (number), reçu "${this.type}".`, { code: "EXPECTED_NUMBER_NODE", location: this.source });
+      throw new AspecModelError(message ?? `Expected a number, got "${this.type}".`, { code: "EXPECTED_NUMBER_NODE", location: this.source });
     }
     return this;
   }
 
   public expectBooleanNode(message?: string): BooleanNode {
     if (!this.isBooleanNode()) {
-      throw new AspecModelError(message ?? `Attendu un booléen (boolean), reçu "${this.type}".`, { code: "EXPECTED_BOOLEAN_NODE", location: this.source });
+      throw new AspecModelError(message ?? `Expected a boolean, got "${this.type}".`, { code: "EXPECTED_BOOLEAN_NODE", location: this.source });
     }
     return this;
   }
 
   public expectArrayNode(message?: string): ArrayNode {
     if (!this.isArrayNode()) {
-      throw new AspecModelError(message ?? `Attendu un tableau (array), reçu "${this.type}".`, { code: "EXPECTED_ARRAY_NODE", location: this.source });
+      throw new AspecModelError(message ?? `Expected an array, got "${this.type}".`, { code: "EXPECTED_ARRAY_NODE", location: this.source });
     }
     return this;
   }
 
   public expectObjectNode(message?: string): ObjectNode {
     if (!this.isObjectNode()) {
-      throw new AspecModelError(message ?? `Attendu un objet (object), reçu "${this.type}".`, { code: "EXPECTED_OBJECT_NODE", location: this.source });
+      throw new AspecModelError(message ?? `Expected an object, got "${this.type}".`, { code: "EXPECTED_OBJECT_NODE", location: this.source });
     }
     return this;
   }

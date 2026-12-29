@@ -27,7 +27,7 @@ export async function loadPluginFromSpecifier(specifier: string, rootDir: string
     entryPath = Bun.resolveSync(specifier, rootDir);
   } catch (err) {
     throw new AspecPluginLoadError(
-      `Plugin introuvable "${specifier}" depuis "${rootDir}". S'il s'agit d'un paquet npm, installez-le avec \`bun add -d ${specifier}\`.`,
+      `Plugin "${specifier}" not found from "${rootDir}". If it is an npm package, install it with \`bun add -d ${specifier}\`.`,
       err,
     );
   }
@@ -36,13 +36,13 @@ export async function loadPluginFromSpecifier(specifier: string, rootDir: string
   try {
     mod = (await import(pathToFileURL(entryPath).href)) as Record<string, unknown>;
   } catch (err) {
-    throw new AspecPluginLoadError(`Impossible d'importer le module du plugin "${specifier}" (${entryPath}).`, err);
+    throw new AspecPluginLoadError(`Failed to import the module of plugin "${specifier}" (${entryPath}).`, err);
   }
 
   const candidate = mod.default ?? mod.plugin;
   if (!isAspecPlugin(candidate)) {
     throw new AspecPluginLoadError(
-      `Le module "${specifier}" (${entryPath}) doit exporter par défaut (export default) ou nommer "plugin" un objet AspecPlugin valide.`,
+      `Module "${specifier}" (${entryPath}) must have a default export (export default) or a named "plugin" export that is a valid AspecPlugin object.`,
     );
   }
 

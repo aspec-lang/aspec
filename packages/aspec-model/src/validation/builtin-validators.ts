@@ -15,7 +15,7 @@ export class TraitValidator implements ShapeValidator {
 
       if (!traitShape) {
         errors.push(
-          new AspecValidationError(`Trait inconnu "@${trait.id.toString()}" appliqué sur "${shape.id.toString()}".`, {
+          new AspecValidationError(`Unknown trait "@${trait.id.toString()}" applied to "${shape.id.toString()}".`, {
             code: "UNKNOWN_TRAIT",
             location: trait.source,
           }),
@@ -26,7 +26,7 @@ export class TraitValidator implements ShapeValidator {
       const metaTrait = traitShape.getTrait(MetaTrait);
       if (!metaTrait) {
         errors.push(
-          new AspecValidationError(`La shape "${trait.id.toString()}" n'est pas définie avec "@trait" et ne peut pas être utilisée comme annotation.`, {
+          new AspecValidationError(`Shape "${trait.id.toString()}" is not defined with "@trait" and cannot be used as an annotation.`, {
             code: "SHAPE_NOT_A_TRAIT",
             location: trait.source,
           }),

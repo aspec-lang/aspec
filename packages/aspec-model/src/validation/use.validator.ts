@@ -15,7 +15,7 @@ export class UseValidator {
     for (const u of file.uses) {
       if (!u.rawTarget.includes("#") || u.rawTarget.includes("$")) {
         errors.push(
-          new AspecValidationError(`Cible d'import invalide "${u.rawTarget}" dans "use". Attendu un ShapeId absolu "namespace#ShapeName".`, {
+          new AspecValidationError(`Invalid import target "${u.rawTarget}" in "use". Expected an absolute ShapeId "namespace#ShapeName".`, {
             code: "INVALID_USE_TARGET",
             location: u.source,
           }),
@@ -38,7 +38,7 @@ export class UseValidator {
 
       if (id.namespace === file.namespace) {
         errors.push(
-          new AspecValidationError(`Import redondant "${id.toString()}" : la shape appartient déjà au namespace courant "${file.namespace}".`, {
+          new AspecValidationError(`Redundant import "${id.toString()}": the shape already belongs to the current namespace "${file.namespace}".`, {
             code: "REDUNDANT_SELF_USE",
             location: u.source,
           }),
@@ -48,14 +48,14 @@ export class UseValidator {
       const previousQualified = importedByShortName.get(id.name);
       if (previousQualified && previousQualified !== id.toString()) {
         errors.push(
-          new AspecValidationError(`Conflit d'import sur le nom "${id.name}" entre "${previousQualified}" et "${id.toString()}".`, {
+          new AspecValidationError(`Import conflict on name "${id.name}" between "${previousQualified}" and "${id.toString()}".`, {
             code: "CONFLICTING_USE_IMPORT",
             location: u.source,
           }),
         );
       } else if (localNames.has(id.name)) {
         errors.push(
-          new AspecValidationError(`L'import "${id.toString()}" entre en conflit avec une shape locale nommée "${id.name}" dans ce fichier.`, {
+          new AspecValidationError(`Import "${id.toString()}" conflicts with a local shape named "${id.name}" in this file.`, {
             code: "CONFLICTING_USE_IMPORT",
             location: u.source,
           }),
@@ -85,7 +85,7 @@ export class UseValidator {
         const targetShape = session.getShape(id);
         if (!targetShape) {
           errors.push(
-            new AspecValidationError(`La shape importée "${id.toString()}" est introuvable dans le modèle.`, {
+            new AspecValidationError(`Imported shape "${id.toString()}" was not found in the model.`, {
               code: "UNRESOLVED_USE_TARGET",
               location: u.source,
             }),
@@ -96,7 +96,7 @@ export class UseValidator {
         if (!ShapeVisibility.canReference(targetShape, file.namespace)) {
           errors.push(
             new AspecValidationError(
-              `La shape privée "${targetShape.id.toString()}" (@private) ne peut pas être importée depuis le namespace "${file.namespace}".`,
+              `Private shape "${targetShape.id.toString()}" (@private) cannot be imported from namespace "${file.namespace}".`,
               {
                 code: "PRIVATE_SHAPE_ACCESS",
                 location: u.source,

@@ -19,20 +19,20 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
       type: "string",
       enum: ["3.1.0", "3.0.3"],
       default: "3.1.0",
-      description: "Version de la spécification OpenAPI (3.1.0 ou 3.0.3)",
+      description: "OpenAPI specification version (3.1.0 or 3.0.3)",
     },
     output: {
       type: "string",
       default: "openapi.json",
-      description: "Nom ou chemin relatif du fichier OpenAPI généré",
+      description: "Name or relative path of the generated OpenAPI file",
     },
     title: {
       type: "string",
-      description: "Titre personnalisé de l'API dans info.title",
+      description: "Custom API title in info.title",
     },
     serverUrl: {
       type: "string",
-      description: "URL de base ajoutée dans servers[]",
+      description: "Base URL added to servers[]",
     },
   };
 

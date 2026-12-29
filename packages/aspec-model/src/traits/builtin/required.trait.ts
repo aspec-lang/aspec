@@ -22,7 +22,7 @@ export class RequiredTrait extends Trait {
   public override validateValue(value: Node | undefined, context: TraitValueContext): void {
     if (value === undefined || value.isNullNode()) {
       const propLabel = context.path || context.targetShape.id.member || context.targetShape.id.name;
-      throw new AspecValidationError(`Propriété obligatoire "${propLabel}" manquante dans "@${context.traitName}".`, {
+      throw new AspecValidationError(`Missing required property "${propLabel}" in "@${context.traitName}".`, {
         code: "MISSING_REQUIRED_TRAIT_MEMBER",
         location: value?.source ?? context.containerLocation,
       });

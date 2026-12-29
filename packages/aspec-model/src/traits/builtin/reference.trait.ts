@@ -37,7 +37,7 @@ export class ReferenceTrait extends Trait {
     const resolvedShape = context.session.resolveInFile(hostFile, rawRef);
 
     if (!resolvedShape) {
-      throw new AspecValidationError(`La référence "${rawRef}" dans "${context.path}" de "@${context.traitName}" est introuvable.`, {
+      throw new AspecValidationError(`Reference "${rawRef}" in "${context.path}" of "@${context.traitName}" was not found.`, {
         code: "UNRESOLVED_SHAPE_REFERENCE",
         location: value.source,
       });
@@ -45,7 +45,7 @@ export class ReferenceTrait extends Trait {
 
     if (this.selector && !matchesTraitSelector(this.selector, resolvedShape, context.session)) {
       throw new AspecValidationError(
-        `La shape "${resolvedShape.id.toString()}" (type "${resolvedShape.type}") référencée par "${context.path}" dans "@${context.traitName}" ne correspond pas au sélecteur "${this.selector}".`,
+        `Shape "${resolvedShape.id.toString()}" (type "${resolvedShape.type}") referenced by "${context.path}" in "@${context.traitName}" does not match the selector "${this.selector}".`,
         { code: "INVALID_REFERENCE_TARGET", location: value.source },
       );
     }

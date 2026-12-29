@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-aspec
+        with:
+          install-vscode: "true"
+
+      - name: Typecheck all packages
+        run: bun run typecheck
+
+      - name: Run test suite
+        run: bun test
+
+      - name: Build production packages
+        run: bun run build
+
+      - name: Package VS Code extension (.vsix)
+        working-directory: editors/vscode
+        run: bun run package

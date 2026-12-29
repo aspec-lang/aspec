@@ -5,8 +5,7 @@
   "private": true,
   "devDependencies": {
     "@types/bun": "^1.5.0",
-    "@types/node": "^26.6.12",
-    "ts5": "npm:typescript@5.9.3"
+    "@types/node": "^26.6.12"
   },
   "peerDependencies": {
     "typescript": "^7"
@@ -14,7 +13,8 @@
   "scripts": {
     "typecheck": "bun --filter '*' typecheck",
     "test": "bun test",
-    "build": "bun --filter '*' build"
+    "build": "bun --filter '*' build",
+    "release:dry": "bun run build && bun run scripts/publish-packages.ts --dry-run"
   },
   "workspaces": [
     "packages/*"

@@ -33,13 +33,13 @@ export class LengthTrait extends Trait {
 
   public override validateShape(target: Shape): void {
     if (this.min !== undefined && this.min < 0) {
-      throw new AspecValidationError(`La borne "min" de @length sur "${target.id.toString()}" ne peut pas être négative (${this.min}).`, {
+      throw new AspecValidationError(`The "min" bound of @length on "${target.id.toString()}" cannot be negative (${this.min}).`, {
         code: "INVALID_LENGTH_BOUNDS",
         location: this.source,
       });
     }
     if (this.min !== undefined && this.max !== undefined && this.min > this.max) {
-      throw new AspecValidationError(`La borne "min" (${this.min}) de @length sur "${target.id.toString()}" dépasse "max" (${this.max}).`, {
+      throw new AspecValidationError(`The "min" bound (${this.min}) of @length on "${target.id.toString()}" exceeds "max" (${this.max}).`, {
         code: "INVALID_LENGTH_BOUNDS",
         location: this.source,
       });
@@ -57,13 +57,13 @@ export class LengthTrait extends Trait {
     if (size === undefined) return;
 
     if (this.min !== undefined && size < this.min) {
-      throw new AspecValidationError(`La longueur de "${context.path}" dans "@${context.traitName}" est ${size} (minimum attendu : ${this.min}).`, {
+      throw new AspecValidationError(`The length of "${context.path}" in "@${context.traitName}" is ${size} (expected minimum: ${this.min}).`, {
         code: "LENGTH_TOO_SHORT",
         location: value.source,
       });
     }
     if (this.max !== undefined && size > this.max) {
-      throw new AspecValidationError(`La longueur de "${context.path}" dans "@${context.traitName}" est ${size} (maximum autorisé : ${this.max}).`, {
+      throw new AspecValidationError(`The length of "${context.path}" in "@${context.traitName}" is ${size} (allowed maximum: ${this.max}).`, {
         code: "LENGTH_TOO_LONG",
         location: value.source,
       });

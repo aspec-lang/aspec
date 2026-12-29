@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { runCli } from "../src";
 
 describe("Aspec CLI (init, validate, build)", () => {
-  test("initialise, valide et génère aspec.model.json", async () => {
+  test("initializes, validates and generates aspec.model.json", async () => {
     const tempDir = await mkdtemp(join(tmpdir(), "aspec-cli-test-"));
 
     try {

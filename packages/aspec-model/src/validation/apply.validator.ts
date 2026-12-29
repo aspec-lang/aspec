@@ -17,7 +17,7 @@ export class ApplyValidator {
 
         if (!targetShape) {
           errors.push(
-            new AspecValidationError(`Cible introuvable "${applyStmt.rawTarget}" dans l'instruction "apply".`, {
+            new AspecValidationError(`Target "${applyStmt.rawTarget}" not found in the "apply" statement.`, {
               code: "UNRESOLVED_APPLY_TARGET",
               location: applyStmt.source,
             }),
@@ -28,7 +28,7 @@ export class ApplyValidator {
         const targetFile = targetShape.source.file;
         if (!isSystemFile && targetFile && session.isReadonlyFile(targetFile)) {
           errors.push(
-            new AspecValidationError(`Impossible d'appliquer des traits via "apply" sur la shape système verrouillée "${targetShape.id.toString()}".`, {
+            new AspecValidationError(`Cannot apply traits with "apply" to the locked system shape "${targetShape.id.toString()}".`, {
               code: "READONLY_APPLY_TARGET",
               location: applyStmt.source,
             }),
@@ -39,7 +39,7 @@ export class ApplyValidator {
         if (!ShapeVisibility.canReference(targetShape, file.namespace)) {
           errors.push(
             new AspecValidationError(
-              `La shape privée "${targetShape.id.toString()}" (@private) ne peut pas être modifiée par "apply" depuis le namespace "${file.namespace}".`,
+              `Private shape "${targetShape.id.toString()}" (@private) cannot be modified by "apply" from namespace "${file.namespace}".`,
               {
                 code: "PRIVATE_SHAPE_ACCESS",
                 location: applyStmt.source,

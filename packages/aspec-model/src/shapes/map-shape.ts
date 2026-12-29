@@ -16,7 +16,7 @@ export class MapShape extends AggregateShape {
   public get key(): MemberShape {
     const k = this.getMember("key");
     if (!k) {
-      throw new AspecModelError(`La MapShape "${this.id.toString()}" doit définir un membre "key".`, {
+      throw new AspecModelError(`MapShape "${this.id.toString()}" must define a "key" member.`, {
         code: "MISSING_MAP_KEY",
         location: this.source,
       });
@@ -27,7 +27,7 @@ export class MapShape extends AggregateShape {
   public get value(): MemberShape {
     const v = this.getMember("value");
     if (!v) {
-      throw new AspecModelError(`La MapShape "${this.id.toString()}" doit définir un membre "value".`, {
+      throw new AspecModelError(`MapShape "${this.id.toString()}" must define a "value" member.`, {
         code: "MISSING_MAP_VALUE",
         location: this.source,
       });
@@ -40,7 +40,7 @@ export class MapShape extends AggregateShape {
 
     if (!this.hasMember("key")) {
       errors.push(
-        new AspecValidationError(`La map "${this.id.toString()}" doit définir un membre "key".`, {
+        new AspecValidationError(`Map "${this.id.toString()}" must define a "key" member.`, {
           code: "MISSING_MAP_KEY",
           location: this.source,
         }),
@@ -49,7 +49,7 @@ export class MapShape extends AggregateShape {
       const keyTarget = this.key.target.target;
       if (keyTarget && !(keyTarget instanceof StringShape) && !(keyTarget instanceof EnumShape)) {
         errors.push(
-          new AspecValidationError(`La clé "key" de la map "${this.id.toString()}" doit cibler un type string ou enum (reçu "${keyTarget.type}").`, {
+          new AspecValidationError(`The "key" member of map "${this.id.toString()}" must target a string or enum type (got "${keyTarget.type}").`, {
             code: "INVALID_MAP_KEY_TYPE",
             location: this.key.target.source,
           }),
@@ -59,7 +59,7 @@ export class MapShape extends AggregateShape {
 
     if (!this.hasMember("value")) {
       errors.push(
-        new AspecValidationError(`La map "${this.id.toString()}" doit définir un membre "value".`, {
+        new AspecValidationError(`Map "${this.id.toString()}" must define a "value" member.`, {
           code: "MISSING_MAP_VALUE",
           location: this.source,
         }),
@@ -69,7 +69,7 @@ export class MapShape extends AggregateShape {
     for (const [name, member] of this.members) {
       if (name !== "key" && name !== "value") {
         errors.push(
-          new AspecValidationError(`Membre inattendu "${name}" dans la map "${this.id.toString()}". Seuls "key" et "value" sont autorisés.`, {
+          new AspecValidationError(`Unexpected member "${name}" in map "${this.id.toString()}". Only "key" and "value" are allowed.`, {
             code: "UNEXPECTED_AGGREGATE_MEMBER",
             location: member.source,
           }),

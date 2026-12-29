@@ -57,7 +57,7 @@ export class RangeTrait extends Trait {
 
   public override validateShape(target: Shape): void {
     if (this.min !== undefined && this.max !== undefined && this.min > this.max) {
-      throw new AspecValidationError(`La borne "min" (${this.min}) de @range sur "${target.id.toString()}" dépasse "max" (${this.max}).`, {
+      throw new AspecValidationError(`The "min" bound (${this.min}) of @range on "${target.id.toString()}" exceeds "max" (${this.max}).`, {
         code: "INVALID_RANGE_BOUNDS",
         location: this.source,
       });
@@ -69,26 +69,26 @@ export class RangeTrait extends Trait {
     const n = value.value;
 
     if (this.min !== undefined && n < this.min) {
-      throw new AspecValidationError(`La valeur ${n} de "${context.path}" dans "@${context.traitName}" est inférieure au minimum (${this.min}).`, {
+      throw new AspecValidationError(`Value ${n} of "${context.path}" in "@${context.traitName}" is below the minimum (${this.min}).`, {
         code: "RANGE_UNDERFLOW",
         location: value.source,
       });
     }
     if (this.max !== undefined && n > this.max) {
-      throw new AspecValidationError(`La valeur ${n} de "${context.path}" dans "@${context.traitName}" dépasse le maximum (${this.max}).`, {
+      throw new AspecValidationError(`Value ${n} of "${context.path}" in "@${context.traitName}" exceeds the maximum (${this.max}).`, {
         code: "RANGE_OVERFLOW",
         location: value.source,
       });
     }
     if (this.exclusiveMin !== undefined && n <= this.exclusiveMin) {
       throw new AspecValidationError(
-        `La valeur ${n} de "${context.path}" dans "@${context.traitName}" doit être strictement supérieure à ${this.exclusiveMin}.`,
+        `Value ${n} of "${context.path}" in "@${context.traitName}" must be strictly greater than ${this.exclusiveMin}.`,
         { code: "RANGE_UNDERFLOW", location: value.source },
       );
     }
     if (this.exclusiveMax !== undefined && n >= this.exclusiveMax) {
       throw new AspecValidationError(
-        `La valeur ${n} de "${context.path}" dans "@${context.traitName}" doit être strictement inférieure à ${this.exclusiveMax}.`,
+        `Value ${n} of "${context.path}" in "@${context.traitName}" must be strictly less than ${this.exclusiveMax}.`,
         { code: "RANGE_OVERFLOW", location: value.source },
       );
     }

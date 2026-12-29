@@ -5,7 +5,7 @@ import { parseAspec } from "../src";
 const SAMPLE_ASPEC = `
 $edition: "2026";
 
-// Métadonnées globales
+// Global metadata
 metadata version = "1.0.0"
 
 namespace com.baali.catalog
@@ -65,7 +65,7 @@ apply Product$price @required
 `;
 
 describe("AspecParser", () => {
-  test("parse un fichier .aspec complet et produit un AST propre", () => {
+  test("parses a complete .aspec file and produces a clean AST", () => {
     const ast = parseAspec(SAMPLE_ASPEC, "catalog.aspec");
 
     expect(ast.namespace).toBe("com.baali.catalog");
@@ -92,7 +92,7 @@ describe("AspecParser", () => {
     expect(ast.applies[0]!.traits[0]!.rawId).toBe("required");
   });
 
-  test("lève un AspecErrors en cas d'erreur de syntaxe", () => {
+  test("throws AspecErrors on a syntax error", () => {
     const invalidSource = `
       namespace com.baali.broken
       structure User {

@@ -76,7 +76,7 @@ export class ShapeId {
     const raw = namespaceOrQualified;
     const hashIndex = raw.indexOf("#");
     if (hashIndex <= 0 || hashIndex === raw.length - 1) {
-      throw new AspecModelError(`Format de ShapeId invalide : "${raw}". Attendu "namespace#Name" ou "namespace#Name$member".`, {
+      throw new AspecModelError(`Invalid ShapeId format: "${raw}". Expected "namespace#Name" or "namespace#Name$member".`, {
         code: "INVALID_SHAPE_ID_FORMAT",
       });
     }
@@ -90,7 +90,7 @@ export class ShapeId {
     }
 
     if (dollarIndex === 0 || dollarIndex === rest.length - 1) {
-      throw new AspecModelError(`Membre invalide dans le ShapeId : "${raw}".`, {
+      throw new AspecModelError(`Invalid member in ShapeId: "${raw}".`, {
         code: "INVALID_SHAPE_MEMBER",
       });
     }

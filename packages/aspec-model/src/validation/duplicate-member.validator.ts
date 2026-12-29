@@ -6,7 +6,7 @@ function checkMemberList(containerName: string, members: readonly ParsedMember[]
   for (const member of members) {
     if (seen.has(member.name)) {
       errors.push(
-        new AspecValidationError(`Le membre "${member.name}" est dupliqué dans "${containerName}".`, {
+        new AspecValidationError(`Member "${member.name}" is duplicated in "${containerName}".`, {
           code: "DUPLICATE_MEMBER",
           location: member.source,
         }),
@@ -31,7 +31,7 @@ export class DuplicateMemberValidator {
         for (const entry of shape.members) {
           if (seen.has(entry.name)) {
             errors.push(
-              new AspecValidationError(`Le membre d'énumération "${entry.name}" est dupliqué dans "${shape.name}".`, {
+              new AspecValidationError(`Enum member "${entry.name}" is duplicated in "${shape.name}".`, {
                 code: "DUPLICATE_MEMBER",
                 location: entry.source,
               }),

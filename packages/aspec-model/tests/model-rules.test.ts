@@ -7,8 +7,8 @@ function createFullSession(): ModelSession {
   return session;
 }
 
-describe("Validation complète de aspec-model (ordre du fichier .aspec)", () => {
-  test("1. Valide $edition et les instructions de contrôle", () => {
+describe("Full validation of aspec-model (.aspec file order)", () => {
+  test("1. Validates $edition and control statements", () => {
     const session = createFullSession();
     const validator = new ModelValidator();
 
@@ -26,7 +26,7 @@ describe("Validation complète de aspec-model (ordre du fichier .aspec)", () => 
     expect(codes).toContain("UNKNOWN_CONTROL_STATEMENT");
   });
 
-  test("2. Interdit les namespaces réservés aspec.prelude et aspec.api", () => {
+  test("2. Forbids the reserved namespaces aspec.prelude and aspec.api", () => {
     const session = createFullSession();
     const validator = new ModelValidator();
 
@@ -75,7 +75,7 @@ describe("Validation complète de aspec-model (ordre du fichier .aspec)", () => 
     expect(codes).toContain("CONFLICTING_USE_IMPORT");
   });
 
-  test("4. Valide les shapes (doublons, membres dupliqués, list/map/enum/operation/service) et apply", () => {
+  test("4. Validates shapes (duplicates, duplicated members, list/map/enum/operation/service) and apply", () => {
     const session = createFullSession();
     const validator = new ModelValidator();
 
@@ -134,7 +134,7 @@ describe("Validation complète de aspec-model (ordre du fichier .aspec)", () => 
     expect(codes).toContain("READONLY_APPLY_TARGET");
   });
 
-  test("5. Valide les traits natifs du prelude (@default, @precision, @references, @paginated, @field, @reserved)", () => {
+  test("5. Validates the native prelude traits (@default, @precision, @references, @paginated, @field, @reserved)", () => {
     const session = createFullSession();
     const validator = new ModelValidator();
 

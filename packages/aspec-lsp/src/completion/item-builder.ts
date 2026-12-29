@@ -3,7 +3,7 @@ import type { TextDocument } from "vscode-languageserver-textdocument";
 import { CompletionItemKind, InsertTextFormat, TextEdit, type Command, type CompletionItem } from "vscode-languageserver/node";
 import type { CompletionCatalog, ShapeInfo } from "./catalog";
 
-export const RETRIGGER: Command = { title: "Suggérer", command: "editor.action.triggerSuggest" };
+export const RETRIGGER: Command = { title: "Suggest", command: "editor.action.triggerSuggest" };
 
 export interface ItemSpec {
   readonly label: string;

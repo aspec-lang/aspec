@@ -48,7 +48,7 @@ export class ReservedTrait extends Trait {
 
         if (reservedNames.has(member.memberName) || reservedNames.has(wireName)) {
           errors.push(
-            new AspecValidationError(`Le membre "${member.id.toString()}" utilise un nom réservé par @reserved sur "${target.id.toString()}".`, {
+            new AspecValidationError(`Member "${member.id.toString()}" uses a name reserved by @reserved on "${target.id.toString()}".`, {
               code: "RESERVED_FIELD_NAME",
               location: member.source,
             }),
@@ -58,7 +58,7 @@ export class ReservedTrait extends Trait {
         if (fieldTrait?.number !== undefined && reservedNumbers.has(fieldTrait.number)) {
           errors.push(
             new AspecValidationError(
-              `Le membre "${member.id.toString()}" utilise le numéro ${fieldTrait.number} réservé par @reserved sur "${target.id.toString()}".`,
+              `Member "${member.id.toString()}" uses number ${fieldTrait.number}, which is reserved by @reserved on "${target.id.toString()}".`,
               { code: "RESERVED_FIELD_NUMBER", location: fieldTrait.source },
             ),
           );
@@ -68,7 +68,7 @@ export class ReservedTrait extends Trait {
       for (const entry of target.entries.values()) {
         if (reservedNames.has(entry.name) || reservedNames.has(entry.value)) {
           errors.push(
-            new AspecValidationError(`L'entrée d'énumération "${entry.name}" utilise un nom réservé par @reserved sur "${target.id.toString()}".`, {
+            new AspecValidationError(`Enum entry "${entry.name}" uses a name reserved by @reserved on "${target.id.toString()}".`, {
               code: "RESERVED_FIELD_NAME",
               location: entry.source,
             }),
