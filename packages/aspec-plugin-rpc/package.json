@@ -1,0 +1,36 @@
+{
+  "name": "@aspec-lang/plugin-rpc",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aspec-lang/aspec",
+    "directory": "packages/aspec-plugin-http"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "resources",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target bun --format esm --packages external && tsc --emitDeclarationOnly"
+  },
+  "dependencies": {
+    "@aspec-lang/aspec-build": "workspace:*",
+    "@aspec-lang/aspec-utils": "workspace:*",
+    "@aspec-lang/aspec-model": "workspace:*"
+  }
+}

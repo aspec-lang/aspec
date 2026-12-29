@@ -1,0 +1,118 @@
+$edition: "2026"
+
+// =============================================================================
+// Aspec HTTP binding
+// =============================================================================
+// Opt-in: `use aspec.http#http`. These traits only ADD how a model travels over
+// HTTP. They never change what the model means.
+//
+// Input members without an HTTP trait go to the query string for GET, HEAD and
+// DELETE, and to the body for the other methods.
+// =============================================================================
+
+namespace aspec.http
+
+
+// =============================================================================
+// Service
+// =============================================================================
+
+// Common path prefix of all operations of a service.
+@trait(selector: "service")
+string basePath
+
+// Where API keys travel, for the `apiKey` schemes declared in `@authSchemes`.
+@trait(selector: "service")
+list httpApiKeys {
+    member: ApiKey
+}
+
+@private
+structure ApiKey {
+    // Name of the scheme in `@authSchemes`.
+    @required
+    scheme: String
+    @required
+    location: ApiKeyLocation
+    // Name of the header, query parameter or cookie.
+    @required
+    parameter: String
+}
+
+@private
+@closed
+enum ApiKeyLocation {
+    HEADER = "header"
+    QUERY = "query"
+    COOKIE = "cookie"
+}
+
+
+// =============================================================================
+// Operation
+// =============================================================================
+
+// Exposes the operation over HTTP.
+@trait(selector: "operation")
+structure http {
+    // Template relative to the base path: "/users/{userId}".
+    @required
+    path: String
+    @required
+    method: HttpMethod
+    // Success status. Defaults to 200.
+    code: Integer
+}
+
+@private
+@closed
+enum HttpMethod {
+    GET = "get"
+    HEAD = "head"
+    POST = "post"
+    PUT = "put"
+    PATCH = "patch"
+    DELETE = "delete"
+    OPTIONS = "options"
+}
+
+
+// =============================================================================
+// Errors
+// =============================================================================
+
+// Overrides the status derived from `@error(category)`.
+@trait(selector: "structure")
+integer httpError
+
+
+// =============================================================================
+// Members
+// =============================================================================
+
+// Fills the `{placeholder}` of the path. `name` defaults to the member name.
+// The member must be `@required`.
+@trait(selector: "structure > member", conflicts: [httpQuery, httpHeader, httpBody])
+structure httpPath {
+    name: String
+}
+
+// Query string parameter. `name` defaults to the member name.
+@trait(selector: "structure > member", conflicts: [httpPath, httpHeader, httpBody])
+structure httpQuery {
+    name: String
+}
+
+// Header. `name` defaults to the member name.
+@trait(selector: "structure > member", conflicts: [httpPath, httpQuery, httpBody])
+structure httpHeader {
+    name: String
+}
+
+// The member is the whole body.
+@trait(selector: "structure > member", conflicts: [httpPath, httpQuery, httpHeader])
+structure httpBody {}
+
+// The member receives the response status.
+@trait(selector: "structure > member", conflicts: [httpPath, httpQuery, httpHeader, httpBody])
+structure httpStatus {}

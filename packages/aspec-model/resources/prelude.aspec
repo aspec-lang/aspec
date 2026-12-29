@@ -1,0 +1,561 @@
+$edition: "2026"
+
+// =============================================================================
+// Aspec Prelude
+// =============================================================================
+// The shapes and traits available in every Aspec model, without `use`.
+//
+// Design rules:
+//   1. Core traits describe MEANING (required, idempotent, sensitive, ...).
+//      They never assume a transport, a serialization or a schema language.
+//   2. Bindings (HTTP, RPC, brokers, ...) live in separate plugins with their
+//      own namespace. They only ADD traits: enabling one never changes the
+//      meaning of this prelude or of another binding.
+//   3. A generator must fail loudly on a model it cannot represent. It must
+//      never silently drop a constraint.
+//
+// Shapes marked `@private` are implementation details of this namespace.
+//
+// Sections:
+//   1. Meta traits            6. Errors
+//   2. Built-in types         7. Security
+//   3. Documentation          8. Wire compatibility
+//   4. Data constraints       9. Events
+//   5. Operation behavior
+// =============================================================================
+
+namespace aspec.prelude
+
+
+// =============================================================================
+// 1. Meta traits
+// =============================================================================
+
+/* Turns a shape into a trait, usable as `@name`.
+ *
+ * selector:  where the trait may be applied. Defaults to any shape.
+ *            Forms: "*", "structure", "structure > member", ":is(a, b)".
+ * conflicts: traits that cannot be applied to the same target.
+ */
+@trait(selector: ":is(structure, union, list, map, enum, string, integer, long, float, double, boolean, timestamp, blob, document)")
+structure trait {
+    selector: String
+    conflicts: ShapeReferenceList
+}
+
+// The shape cannot be referenced from another namespace.
+@trait
+structure private {}
+
+// The value is a reference to another shape.
+// `selector` restricts what the referenced shape may be.
+@private
+@trait(selector: ":is(string, member)")
+structure reference {
+    selector: String
+}
+
+
+// =============================================================================
+// 2. Built-in types
+// =============================================================================
+
+// UTF-8 text.
+string String
+
+// 32-bit signed integer.
+integer Integer
+
+// 64-bit signed integer. Targets without native 64-bit integers must not lose precision.
+long Long
+
+// IEEE 754 single precision.
+float Float
+
+// IEEE 754 double precision.
+double Double
+
+// true or false.
+boolean Boolean
+
+// An instant in time, independent of any time zone. See `@timestampFormat`.
+timestamp Timestamp
+
+// Uninterpreted bytes.
+blob Blob
+
+// Schema-less data: null, boolean, number, string, list or object.
+document Document
+
+// A structure without members, for operations that take or return nothing.
+structure Unit {}
+
+// Arbitrary precision decimal carried as text. Use it for money, never Float or Double.
+@format("decimal")
+string Decimal
+
+// RFC 9562 universally unique identifier.
+@format("uuid")
+string Uuid
+
+// Email address.
+@format("email")
+string Email
+
+// Absolute URI (RFC 3986).
+@format("uri")
+string Uri
+
+// Calendar date without time (RFC 3339 full-date): 2026-12-27.
+@format("date")
+string Date
+
+// ISO 8601 duration: PT30S, PT5M, P1D.
+@format("duration")
+string Duration
+
+list StringList {
+    member: String
+}
+
+map StringMap {
+    key: String
+    value: String
+}
+
+
+// =============================================================================
+// 3. Documentation and lifecycle
+// =============================================================================
+
+// Human readable description. Markdown is allowed.
+@trait
+string documentation
+
+// Short display name.
+@trait
+string title
+
+// Free-form labels used to group or filter shapes.
+@trait
+list tags {
+    member: String
+}
+
+// Named links to external documentation: name -> URL.
+@trait
+map externalDocs {
+    key: String
+    value: Uri
+}
+
+// Sample calls of an operation.
+@trait(selector: "operation")
+list examples {
+    member: Example
+}
+
+@private
+structure Example {
+    @required
+    title: String
+    documentation: String
+    input: Document
+    output: Document
+    error: ExampleError
+}
+
+@private
+structure ExampleError {
+    @required
+    @reference(selector: "structure")
+    shape: ShapeReference
+    content: Document
+}
+
+// Version in which the shape appeared.
+@trait
+string since
+
+// Still supported, but scheduled for removal.
+@trait
+structure deprecated {
+    message: String
+    since: String
+    replacement: ShapeReference
+}
+
+// May change or disappear without notice.
+@trait
+structure unstable {}
+
+// Part of the model, but excluded from public artifacts (docs, public SDKs).
+@trait
+structure internal {}
+
+
+// =============================================================================
+// 4. Data constraints
+// =============================================================================
+
+// A value must always be present.
+@trait(selector: "structure > member", conflicts: [default, nullable])
+structure required {}
+
+// An explicit null is a valid value, distinct from an absent member.
+@trait(selector: "structure > member", conflicts: [required])
+structure nullable {}
+
+// Value used when the member is absent. Must match the member target.
+@trait(selector: "structure > member", conflicts: [required])
+document default
+
+// Set by the server. Rejected or ignored in requests.
+@trait(selector: "structure > member", conflicts: [inputOnly])
+structure outputOnly {}
+
+// Accepted in requests, never returned (passwords, one-time codes).
+@trait(selector: "structure > member", conflicts: [outputOnly])
+structure inputOnly {}
+
+// Set at creation, cannot be changed afterwards.
+@trait(selector: "structure > member")
+structure immutable {}
+
+// Identifies the entity described by the enclosing structure.
+@trait(selector: "structure > member")
+structure identifier {}
+
+// No two entities may share this value.
+@trait(selector: "structure > member")
+structure unique {}
+
+// The member holds the identifier of another entity.
+@trait(selector: "structure > member")
+structure references {
+    @required
+    @reference(selector: "structure")
+    shape: ShapeReference
+    member: String
+}
+
+// Bounds, inclusive: characters for strings, items for lists, entries for maps, bytes for blobs.
+@trait(selector: ":is(string, list, map, blob, member)")
+structure length {
+    min: Long
+    max: Long
+}
+
+// Numeric bounds. `min` and `max` are inclusive unless the exclusive form is used.
+@trait(selector: ":is(number, member)")
+structure range {
+    min: Double
+    max: Double
+    exclusiveMin: Double
+    exclusiveMax: Double
+}
+
+// Number of significant digits and of digits after the decimal point.
+@trait(selector: ":is(string, member)")
+structure precision {
+    @required
+    digits: Integer
+    scale: Integer
+}
+
+// ECMA-262 regular expression the value must match.
+@trait(selector: ":is(string, member)")
+string pattern
+
+// Well-known string format.
+@trait(selector: ":is(string, member)")
+enum format {
+    UUID = "uuid"
+    EMAIL = "email"
+    URI = "uri"
+    HOSTNAME = "hostname"
+    IPV4 = "ipv4"
+    IPV6 = "ipv6"
+    PHONE = "phone"
+    DATE = "date"
+    TIME = "time"
+    DURATION = "duration"
+    DECIMAL = "decimal"
+}
+
+// All items of the list must be distinct.
+@trait(selector: "list")
+structure uniqueItems {}
+
+// Only the declared values are accepted.
+// Without it, enums and unions are open: readers must tolerate unknown values.
+@trait(selector: ":is(enum, union)")
+structure closed {}
+
+// Personal or secret data: never log it, mask it in traces and error messages.
+@trait(selector: ":is(simpleType, list, map, structure, union, member)")
+structure sensitive {}
+
+// Encoding of a timestamp on text based protocols.
+@trait(selector: ":is(timestamp, member)")
+enum timestampFormat {
+    RFC3339 = "rfc3339"
+    EPOCH_SECONDS = "epochSeconds"
+    EPOCH_MILLIS = "epochMillis"
+}
+
+// MIME type of the content.
+@trait(selector: ":is(string, blob, member)")
+string mediaType
+
+
+// =============================================================================
+// 5. Operation behavior
+// =============================================================================
+
+// The operation does not change any state.
+@trait(selector: "operation", conflicts: [idempotent])
+structure readonly {}
+
+// Repeating the same call has the same effect as calling once.
+@trait(selector: "operation", conflicts: [readonly])
+structure idempotent {}
+
+// Client-generated key that lets the server detect retries of the same call.
+@trait(selector: "structure > member")
+structure idempotencyKey {}
+
+// Cursor based pagination. Each value is the NAME of a member.
+@trait(selector: "operation")
+structure paginated {
+    // Input member carrying the cursor.
+    @required
+    inputToken: String
+    // Output member carrying the next cursor. Absent value means last page.
+    @required
+    outputToken: String
+    // Input member limiting the page size.
+    pageSize: String
+    // Output member holding the results.
+    @required
+    items: String
+}
+
+// Maximum duration of a call.
+@trait(selector: ":is(operation, service)")
+string timeout
+
+// The response may be cached.
+@trait(selector: "operation")
+structure cacheable {
+    @required
+    ttl: Duration
+    scope: CacheScope
+}
+
+@private
+enum CacheScope {
+    PUBLIC = "public"
+    PRIVATE = "private"
+}
+
+// At most `requests` calls per `period`.
+@trait(selector: ":is(operation, service)")
+structure rateLimit {
+    @required
+    requests: Integer
+    @required
+    period: Duration
+    per: RateLimitScope
+}
+
+@private
+enum RateLimitScope {
+    CALLER = "caller"
+    ADDRESS = "address"
+    GLOBAL = "global"
+}
+
+// The call only starts a job; its result is obtained later.
+@trait(selector: "operation")
+structure longRunning {
+    @reference(selector: "structure")
+    result: ShapeReference
+    @reference(selector: "operation")
+    poll: ShapeReference
+    @reference(selector: "operation")
+    cancel: ShapeReference
+}
+
+// The member is a sequence of values sent over time.
+// On a union, each value is one event of the stream.
+@trait(selector: "structure > member")
+structure streaming {}
+
+
+// =============================================================================
+// 6. Errors
+// =============================================================================
+
+// The structure can be listed in the `errors` of an operation.
+@trait(selector: "structure")
+structure error {
+    // Protocol neutral category. Bindings derive their status codes from it.
+    @required
+    category: ErrorCategory
+    // Stable machine readable code, e.g. "USER_NOT_FOUND". Never rename it.
+    code: String
+}
+
+// Canonical categories, aligned with widely used RPC status codes.
+@private
+@closed
+enum ErrorCategory {
+    CANCELLED = "cancelled"
+    UNKNOWN = "unknown"
+    INVALID_ARGUMENT = "invalidArgument"
+    DEADLINE_EXCEEDED = "deadlineExceeded"
+    NOT_FOUND = "notFound"
+    ALREADY_EXISTS = "alreadyExists"
+    PERMISSION_DENIED = "permissionDenied"
+    UNAUTHENTICATED = "unauthenticated"
+    RESOURCE_EXHAUSTED = "resourceExhausted"
+    FAILED_PRECONDITION = "failedPrecondition"
+    ABORTED = "aborted"
+    OUT_OF_RANGE = "outOfRange"
+    UNIMPLEMENTED = "unimplemented"
+    INTERNAL = "internal"
+    UNAVAILABLE = "unavailable"
+    DATA_LOSS = "dataLoss"
+}
+
+// The client may retry. Without it, clients must not retry automatically.
+@trait(selector: "structure")
+structure retryable {
+    // Minimum wait before retrying.
+    after: Duration
+    // True when the failure is caused by rate limiting.
+    throttling: Boolean
+}
+
+
+// =============================================================================
+// 7. Security
+// =============================================================================
+
+// Authentication schemes a service supports.
+// Where credentials travel is defined by each binding.
+@trait(selector: "service")
+list authSchemes {
+    member: AuthScheme
+}
+
+@private
+structure AuthScheme {
+    // Name referenced by `@auth`.
+    @required
+    name: String
+    @required
+    type: AuthType
+}
+
+@private
+enum AuthType {
+    BEARER = "bearer"
+    BASIC = "basic"
+    API_KEY = "apiKey"
+    OAUTH2 = "oauth2"
+    OIDC = "oidc"
+    MUTUAL_TLS = "mutualTls"
+}
+
+// The caller must be authenticated. Any one of `schemes` is enough, all `scopes` are needed.
+@trait(selector: ":is(service, operation)", conflicts: [public])
+structure auth {
+    schemes: StringList
+    scopes: StringList
+}
+
+// No authentication needed, even if the service declares `@auth`.
+@trait(selector: "operation", conflicts: [auth])
+structure public {}
+
+
+// =============================================================================
+// 8. Wire compatibility
+// =============================================================================
+
+// Stable identity of a member on the wire, independent of its name in the model.
+//
+// number: positive tag for binary encodings. Never change or reuse it.
+//         For portability stay within 1..536870911 and avoid 19000..19999.
+// name:   serialized name for text encodings.
+// aliases: former names still accepted when reading.
+@trait(selector: ":is(structure > member, union > member, enum > member)")
+structure field {
+    number: Integer
+    name: String
+    aliases: StringList
+}
+
+// Numbers and names of removed members. They must never be used again.
+@trait(selector: ":is(structure, union, enum)")
+structure reserved {
+    numbers: IntegerList
+    names: StringList
+}
+
+@private
+list IntegerList {
+    member: Integer
+}
+
+
+// =============================================================================
+// 9. Events
+// =============================================================================
+// What happened and who reacts to it is part of the domain. Topics, queues,
+// partitions and consumer groups belong to broker bindings.
+
+// The structure is a fact published by the system.
+@trait(selector: "structure")
+structure event {
+    // Stable public name, e.g. "order.paid".
+    @required
+    name: String
+    // Increase on breaking changes only.
+    version: Integer
+}
+
+// Events with the same key are delivered in order.
+@trait(selector: "structure > member")
+structure orderingKey {}
+
+// Events emitted when the operation succeeds.
+@trait(selector: "operation")
+list publishes {
+    @reference(selector: "structure")
+    member: ShapeReference
+}
+
+// The operation is triggered by an event.
+@trait(selector: "operation")
+structure subscribe {
+    @required
+    @reference(selector: "structure")
+    event: ShapeReference
+}
+
+
+// =============================================================================
+// Internal helpers
+// =============================================================================
+
+// A shape id written without quotes: `GetUser` or `com.example#GetUser`.
+@private
+string ShapeReference
+
+@private
+list ShapeReferenceList {
+    member: ShapeReference
+}

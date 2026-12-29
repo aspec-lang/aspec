@@ -1,0 +1,87 @@
+{
+  "name": "aspec-vscode",
+  "displayName": "Aspec Language",
+  "description": "Support du langage Aspec (coloration syntaxique et serveur LSP)",
+  "version": "0.1.0",
+  "publisher": "aspec-lang",
+  "main": "./dist/extension.js",
+  "icon": "icons/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aspec-lang/aspec",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:aspec",
+    "onFileSystem:aspec-readonly",
+    "workspaceContains:**/aspec.build.yaml"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aspec.restartServer",
+        "title": "Aspec: Restart Language Server"
+      }
+    ],
+    "languages": [
+      {
+        "id": "aspec",
+        "aliases": [
+          "Aspec",
+          "aspec"
+        ],
+        "extensions": [
+          ".aspec"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/aspec-light.svg",
+          "dark": "./icons/aspec-dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aspec",
+        "scopeName": "source.aspec",
+        "path": "./syntaxes/aspec.tmLanguage.json"
+      }
+    ],
+    "yamlValidation": [
+      {
+        "fileMatch": "aspec.build.yaml",
+        "url": "./schemas/aspec-build.schema.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[aspec]": {
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "off",
+          "strings": "off"
+        },
+        "editor.wordBasedSuggestions": "off"
+      }
+    }
+  },
+  "scripts": {
+    "prepare:docs": "bun -e 'const md = await Bun.file(\"../../README.md\").text(); await Bun.write(\"README.md\", md.replace(/<div align=\"center\">[\\s\\S]*?<\\/div>\\s*---\\s*/m, \"# Aspec Language\\n\\n\")); await Bun.write(\"LICENSE\", Bun.file(\"../../LICENSE\"));'",
+    "clean:docs": "rm -f README.md LICENSE",
+    "package": "bun run prepare:docs && bun run build && bunx @vscode/vsce package --no-dependencies && bun run clean:docs",
+    "install:vsix": "code --install-extension aspec-vscode-0.1.0.vsix --force",
+    "package:test": "bun run package && bun run install:vsix",
+    "build": "bun build ./src/extension.ts --outfile ./dist/extension.js --external vscode --format cjs --target node && bun build ../../packages/aspec-lsp/src/main.ts --outfile ./dist/server.js --target bun"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.95.0"
+  }
+}

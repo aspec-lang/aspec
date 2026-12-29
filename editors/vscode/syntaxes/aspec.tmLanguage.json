@@ -1,0 +1,75 @@
+{
+  "$schema": "https://githubusercontent.com",
+  "name": "Aspec",
+  "scopeName": "source.aspec",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#control" },
+    { "include": "#traits" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#strings" },
+    { "include": "#numbers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.aspec", "match": "//.*$" },
+        { "name": "comment.block.aspec", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "control": {
+      "patterns": [{ "name": "variable.other.control.aspec", "match": "\\$[a-zA-Z_][a-zA-Z0-9_]*" }]
+    },
+    "traits": {
+      "patterns": [
+        {
+          "name": "entity.name.function.decorator.aspec",
+          "match": "@[a-zA-Z_][a-zA-Z0-9_.*#]*"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.aspec",
+          "match": "\\b(namespace|use|metadata|apply|service|operation|structure|union|list|map|enum)\\b"
+        },
+        {
+          "name": "constant.language.aspec",
+          "match": "\\b(true|false|null)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.primitive.aspec",
+          "match": "\\b(string|integer|long|float|double|boolean|timestamp|blob|document|String|Integer|Long|Float|Double|Boolean|Timestamp|Blob|Document)\\b"
+        },
+        {
+          "name": "entity.name.type.aspec",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.aspec",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "name": "constant.character.escape.aspec", "match": "\\\\." }]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.aspec",
+          "match": "\\b-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b"
+        }
+      ]
+    }
+  }
+}

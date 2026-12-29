@@ -1,0 +1,23 @@
+$edition: "2026";
+
+// =============================================================================
+// Aspec RPC binding
+// =============================================================================
+// Opt-in: `use aspec.rpc#rpc`. These traits only ADD how a model is exposed as
+// remote procedures. They never change what the model means.
+//
+// The call style (unary, client, server or bidirectional streaming) is derived
+// from `@streaming` on the input and output members.
+// Member tags come from `@field(number: ...)`, error statuses from
+// `@error(category: ...)`.
+// =============================================================================
+
+namespace aspec.rpc
+
+
+// Exposes a service or an operation over RPC.
+@trait(selector: ":is(service, operation)")
+structure rpc {
+    // Remote name. Defaults to the shape name.
+    name: String
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org",
+  "$id": "https://aspec-lang.dev",
+  "title": "Aspec Build Configuration",
+  "description": "Configuration d'un projet Aspec (aspec.build.yaml)",
+  "type": "object",
+  "required": ["edition", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "edition": {
+      "type": "string",
+      "description": "Version de l'édition du langage Aspec cible (ex: \"2026\").",
+      "default": "2026",
+      "examples": ["2026"]
+    },
+    "sources": {
+      "type": "array",
+      "description": "Liste des répertoires ou fichiers .aspec à charger.",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "default": ["models"],
+      "examples": [["models"]]
+    },
+    "dependencies": {
+      "type": "array",
+      "description": "Paquets npm/bun (ex: \"@aspec-lang/plugin-http\") ou chemins locaux (ex: \"./plugins/custom.ts\").",
+      "items": {
+        "type": "string"
+      },
+      "examples": [["@aspec-lang/plugin-http", "@aspec-lang/plugin-openapi"]]
+    },
+    "plugins": {
+      "type": "object",
+      "description": "Générateurs actifs et leurs options, indexés par l'identifiant (id) de chaque Codegen.",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  }
+}
