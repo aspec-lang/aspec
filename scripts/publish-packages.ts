@@ -1,4 +1,4 @@
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 
 interface PackageManifest {
   readonly name: string;
@@ -77,7 +77,7 @@ class WorkspacePublisher {
 
   private async isAlreadyPublished(name: string, version: string): Promise<boolean> {
     const encoded = name.replace("/", "%2f");
-    const url = "https://npmjs.org" + encoded + "/" + version;
+    const url = "https://registry.npmjs.org/" + encoded + "/" + version;
     const response = await fetch(url);
     return response.ok;
   }
@@ -102,19 +102,6 @@ class WorkspacePublisher {
 
       console.log(`📦 Publication de ${name}@${version}...`);
 
-      if (this.$dryRun) {
-        const dryProc = Bun.spawn(["bun", "publish", "--access", "public", "--dry-run"], {
-          cwd: pkg.dir,
-          stdout: "inherit",
-          stderr: "inherit",
-        });
-        const code = await dryProc.exited;
-        if (code !== 0) {
-          throw new Error(`Dry-run échoué pour ${name}@${version} (code ${code}).`);
-        }
-        continue;
-      }
-
       // 1. Génère l'archive .tgz avec les dépendances "workspace:*" résolues par Bun
       const packProc = Bun.spawn(["bun", "pm", "pack"], {
         cwd: pkg.dir,
@@ -135,14 +122,14 @@ class WorkspacePublisher {
       }
 
       // 2. Publie l'archive via npm CLI (affiche les diagnostics détaillés + supporte NODE_AUTH_TOKEN)
-      const pubProc = Bun.spawn(["npm", "publish", tgzFile, "--access", "public"], {
+      const pubProc = Bun.spawn(["npm", "publish", resolve(pkg.dir, tgzFile), "--access", "public", ...(this.$dryRun ? ["--dry-run"] : [])], {
         cwd: pkg.dir,
         stdout: "inherit",
         stderr: "inherit",
         env: process.env,
       });
       const exitCode = await pubProc.exited;
-      await Bun.file(join(pkg.dir, tgzFile)).delete();
+      await Bun.file(resolve(pkg.dir, tgzFile)).delete();
 
       if (exitCode !== 0) {
         throw new Error(`Échec de publication pour ${name}@${version} (code ${exitCode}).`);
