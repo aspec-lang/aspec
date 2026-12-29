@@ -6,7 +6,7 @@
 
 - [x] **OpenAPI (`plugin-openapi`)** : Ajouter l'option `service` (ou `services`) dans `aspec.build.yaml` pour générer un fichier OpenAPI séparé par service (ex: `openapi.public.json` et `openapi.internal.json`).
 
-- [ ] **OpenAPI (`plugin-openapi`)** : Éviter de générer un schéma wrapper `{ contentType, id }` quand une structure de sortie n'a que des `@httpHeader` + un seul champ corps (ex: `CreatedId` avec `@httpBody id: Id` -> réponse `text/plain` directe).
+- [x] **OpenAPI (`plugin-openapi`)** : Éviter de générer un schéma wrapper `{ contentType, id }` quand une structure de sortie n'a que des `@httpHeader` + un seul champ corps (ex: `CreatedId` avec `@httpBody id: Id` -> réponse `text/plain` directe).
 
 - [ ] **CLI (`aspec-cli`)** : Supporter les dépendances de contrats `.aspec` directement depuis `node_modules` sans devoir ajouter `node_modules/...` à la main dans `sources` de `aspec.build.yaml`.
 
