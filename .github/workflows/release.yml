@@ -27,11 +27,10 @@ jobs:
           bun run typecheck
           bun run build
           bun test
-
+          
       - name: Publish packages to npm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+          NPM_CONFIG_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: bun run scripts/publish-packages.ts
 
       - name: Package VS Code extension
