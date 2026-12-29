@@ -1,12 +1,14 @@
-import { Codegen, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
-import { Prelude } from "@aspec-lang/aspec-model";
+import { AspecPluginOptionsError, Codegen, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
+import { Prelude, type ServiceShape } from "@aspec-lang/aspec-model";
 import { HttpBindingResolver } from "@aspec-lang/plugin-http";
-import { resolveOpenApiDialect, type OpenApiVersion } from "./dialect";
+import { resolveOpenApiDialect, type OpenApiDialect, type OpenApiVersion } from "./dialect";
 import { mapHttpOperationToOpenApi, mapServiceSecurity, OpenApiSchemaMapper } from "./shared";
 
 export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly version: OpenApiVersion;
   readonly output: string;
+  readonly service?: string;
+  readonly services?: Readonly<Record<string, unknown>>;
   readonly title?: string;
   readonly serverUrl?: string;
 }
@@ -26,6 +28,14 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
       default: "openapi.json",
       description: "Name or relative path of the generated OpenAPI file",
     },
+    service: {
+      type: "string",
+      description: "Target a single service by short name or full ShapeId",
+    },
+    services: {
+      type: "object",
+      description: "Map of service names (or ShapeIds) to output OpenAPI file paths",
+    },
     title: {
       type: "string",
       description: "Custom API title in info.title",
@@ -38,16 +48,81 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
 
   public override generate(context: CodegenContext<OpenapiCodegenOptions>): void {
     const dialect = resolveOpenApiDialect(context.options.version ?? "3.1.0");
-    const schemaMapper = new OpenApiSchemaMapper(dialect);
+    const { service: singleServiceQuery, services: multiServicesMap } = context.options;
 
+    if (singleServiceQuery !== undefined && multiServicesMap !== undefined) {
+      throw new AspecPluginOptionsError(
+        `Options "service" and "services" in "${OpenapiCodegen.id}" are mutually exclusive. Use only one.`,
+      );
+    }
+
+    // Cas 3 : Génération d'un fichier OpenAPI isolé par service (`services: { ServiceName: "file.json" }`)
+    if (multiServicesMap !== undefined) {
+      const entries = Object.entries(multiServicesMap);
+      if (entries.length === 0) {
+        throw new AspecPluginOptionsError(`Option "services" in "${OpenapiCodegen.id}" must map at least one service to an output path.`);
+      }
+
+      for (const [serviceQuery, rawOutput] of entries) {
+        if (typeof rawOutput !== "string" || rawOutput.trim().length === 0) {
+          throw new AspecPluginOptionsError(
+            `Output path for service "${serviceQuery}" in "${OpenapiCodegen.id}.services" must be a non-empty string.`,
+          );
+        }
+        const matched = this.resolveTargetService(serviceQuery, context.services);
+        const spec = this.buildSpecForServices([matched], context, dialect);
+        context.emitArtifact(rawOutput.trim(), JSON.stringify(spec, null, 2));
+      }
+      return;
+    }
+
+    // Cas 2 : Filtrage sur un seul service (`service: "CatalogPublicService"`)
+    if (singleServiceQuery !== undefined) {
+      const matched = this.resolveTargetService(singleServiceQuery, context.services);
+      const spec = this.buildSpecForServices([matched], context, dialect);
+      context.emitArtifact(context.options.output ?? "openapi.json", JSON.stringify(spec, null, 2));
+      return;
+    }
+
+    // Cas 1 : Mode par défaut (tous les services réunis)
+    const spec = this.buildSpecForServices(context.services, context, dialect);
+    context.emitArtifact(context.options.output ?? "openapi.json", JSON.stringify(spec, null, 2));
+  }
+
+  private resolveTargetService(query: string, availableServices: readonly ServiceShape[]): ServiceShape {
+    const matches = availableServices.filter((s) =>
+      query.includes("#") ? s.id.toString() === query : s.id.name === query,
+    );
+
+    if (matches.length === 0) {
+      const availableNames = availableServices.map((s) => s.id.toString());
+      throw new AspecPluginOptionsError(
+        `Service "${query}" not found for "${OpenapiCodegen.id}". Available services: ${availableNames.length > 0 ? availableNames.join(", ") : "none"}.`,
+      );
+    }
+
+    if (matches.length > 1) {
+      throw new AspecPluginOptionsError(
+        `Ambiguous service name "${query}" in "${OpenapiCodegen.id}" (matches: ${matches.map((s) => s.id.toString()).join(", ")}). Use a qualified ShapeId "namespace#Name".`,
+      );
+    }
+
+    return matches[0]!;
+  }
+
+  private buildSpecForServices(
+    services: readonly ServiceShape[],
+    context: CodegenContext<OpenapiCodegenOptions>,
+    dialect: OpenApiDialect,
+  ): Record<string, unknown> {
+    const schemaMapper = new OpenApiSchemaMapper(dialect);
     const paths: Record<string, Record<string, unknown>> = {};
     const allSecuritySchemes: Record<string, Record<string, unknown>> = {};
     let globalSecurity: readonly Record<string, string[]>[] = [];
 
-    for (const service of context.services) {
+    for (const service of services) {
       const closure = ServiceClosure.fromService(service, context.session);
 
-      // Pré-enregistrer les shapes nommées du service dans components.schemas
       for (const s of [...closure.enums, ...closure.structures, ...closure.unions, ...closure.lists, ...closure.maps]) {
         if ("isInline" in s && s.isInline) continue;
         schemaMapper.registerComponent(s);
@@ -68,11 +143,11 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
       }
     }
 
-    const primaryService = context.services[0];
+    const primaryService = services[0];
     const docNode = primaryService?.getTrait(Prelude.id("documentation"))?.toNode();
     const titleNode = primaryService?.getTrait(Prelude.id("title"))?.toNode();
 
-    const spec: Record<string, unknown> = {
+    return {
       openapi: dialect.version,
       info: {
         title: context.options.title ?? (titleNode?.isStringNode() ? titleNode.value : (primaryService?.id.name ?? "Aspec API")),
@@ -87,8 +162,5 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
         ...(Object.keys(allSecuritySchemes).length > 0 ? { securitySchemes: allSecuritySchemes } : {}),
       },
     };
-
-    const outputPath = context.options.output ?? "openapi.json";
-    context.emitArtifact(outputPath, JSON.stringify(spec, null, 2));
   }
 }

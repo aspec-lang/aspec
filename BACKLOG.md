@@ -2,9 +2,9 @@
 
 ## v0.1.1 — Patch & Ergonomie (en cours)
 
-- [ ] **Parser (`aspec-model`)** : Autoriser les mots-clés contextuels (`metadata`, `errors`, `model`, `version`, `type`, `namespace`, `service`, `operation`, `list`, `map`, `union`, `enum`) comme noms de membres dans `structure` / `union` et clés d'objets.
+- [x] **Parser (`aspec-model`)** : Autoriser les mots-clés contextuels (`metadata`, `errors`, `model`, `version`, `type`, `namespace`, `service`, `operation`, `list`, `map`, `union`, `enum`) comme noms de membres dans `structure` / `union` et clés d'objets.
 
-- [ ] **OpenAPI (`plugin-openapi`)** : Ajouter l'option `service` (ou `services`) dans `aspec.build.yaml` pour générer un fichier OpenAPI séparé par service (ex: `openapi.public.json` et `openapi.internal.json`).
+- [x] **OpenAPI (`plugin-openapi`)** : Ajouter l'option `service` (ou `services`) dans `aspec.build.yaml` pour générer un fichier OpenAPI séparé par service (ex: `openapi.public.json` et `openapi.internal.json`).
 
 - [ ] **OpenAPI (`plugin-openapi`)** : Éviter de générer un schéma wrapper `{ contentType, id }` quand une structure de sortie n'a que des `@httpHeader` + un seul champ corps (ex: `CreatedId` avec `@httpBody id: Id` -> réponse `text/plain` directe).
 
