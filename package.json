@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "bun --filter '*' typecheck",
-    "test": "bun test",
+    "test": "bun --conditions=development test",
     "build": "bun --filter '*' build",
     "release:dry": "bun run build && bun run scripts/publish-packages.ts --dry-run"
   },

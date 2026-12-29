@@ -25,8 +25,8 @@ jobs:
       - name: Verify & Build
         run: |
           bun run typecheck
-          bun test
           bun run build
+          bun test
 
       - name: Publish packages to npm
         env:

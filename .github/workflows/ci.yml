@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
     branches: [main]
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, Test & Build
+    name: Typecheck, Build & Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,11 +25,11 @@ jobs:
       - name: Typecheck all packages
         run: bun run typecheck
 
-      - name: Run test suite
-        run: bun test
-
       - name: Build production packages
         run: bun run build
+
+      - name: Run test suite
+        run: bun test
 
       - name: Package VS Code extension (.vsix)
         working-directory: editors/vscode
