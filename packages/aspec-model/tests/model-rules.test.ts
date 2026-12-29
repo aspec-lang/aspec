@@ -190,4 +190,46 @@ describe("Full validation of aspec-model (.aspec file order)", () => {
     expect(codes).toContain("RESERVED_FIELD_NAME");
     expect(codes).toContain("INVALID_PAGINATION_MEMBER");
   });
+
+  test("6. Validates @entity (defaults to structure name, requires @required @identifier, unique entity name)", () => {
+    const session = createFullSession();
+    const validator = new ModelValidator();
+
+    session.addSource(
+      `
+      namespace com.baali.entities
+
+      @entity
+      structure Product {
+        @required
+        @identifier
+        id: String
+      }
+
+      @entity(name: "Product")
+      structure DuplicateImplicitProduct {
+        @required
+        @identifier
+        id: String
+      }
+
+      @entity
+      structure MissingIdEntity {
+        title: String
+      }
+
+      @entity
+      structure OptionalIdEntity {
+        @identifier
+        id: String
+      }
+      `,
+      "entities.aspec",
+    );
+
+    const codes = validator.validateSession(session).map((e) => e.code);
+    expect(codes).toContain("DUPLICATE_ENTITY_NAME");
+    expect(codes).toContain("MISSING_ENTITY_IDENTIFIER");
+    expect(codes).toContain("ENTITY_IDENTIFIER_NOT_REQUIRED");
+  });
 });

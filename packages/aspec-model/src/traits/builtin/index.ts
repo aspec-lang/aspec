@@ -1,5 +1,6 @@
 import type { TraitRegistry } from "../trait-registry";
 import { DefaultTrait } from "./default.trait";
+import { EntityTrait } from "./entity.trait";
 import { FieldTrait } from "./field.trait";
 import { LengthTrait } from "./length.trait";
 import { MetaTrait } from "./meta.trait";
@@ -15,6 +16,7 @@ import { ReservedTrait } from "./reserved.trait";
 import { UniqueItemsTrait } from "./unique-items.trait";
 
 export * from "./default.trait";
+export * from "./entity.trait";
 export * from "./field.trait";
 export * from "./length.trait";
 export * from "./meta.trait";
@@ -34,6 +36,7 @@ export function registerBuiltinTraits(registry: TraitRegistry): void {
     .register(MetaTrait)
     .register(RequiredTrait)
     .register(DefaultTrait)
+    .register(EntityTrait)
     .register(LengthTrait)
     .register(RangeTrait)
     .register(PrecisionTrait)
