@@ -1,4 +1,4 @@
-import { createToken, Lexer } from "chevrotain";
+import { createToken, Lexer, type TokenType } from "chevrotain";
 
 // --- 1. Espaces & Commentaires (Skipped) ---
 export const WhiteSpace = createToken({
@@ -57,43 +57,10 @@ export const True = createKeyword("True", /true/);
 export const False = createKeyword("False", /false/);
 export const Null = createKeyword("Null", /null/);
 
-// --- 4. Littéraux Valeurs ---
-export const StringLiteral = createToken({
-  name: "StringLiteral",
-  pattern: /"(?:[^\\"]|\\(?:[bfnrtv"\\/]|u[0-9a-fA-F]{4}))*"/,
-});
-
-export const NumberLiteral = createToken({
-  name: "NumberLiteral",
-  pattern: /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/,
-});
-
-// --- 5. Symboles & Ponctuation ---
-export const At = createToken({ name: "At", pattern: /@/ });
-export const Hash = createToken({ name: "Hash", pattern: /#/ });
-export const Dollar = createToken({ name: "Dollar", pattern: /\$/ });
-// export const Colon = createToken({ name: "Colon", pattern: /:/ });
-export const Equals = createToken({ name: "Equals", pattern: /=/ });
-export const Comma = createToken({ name: "Comma", pattern: /,/ });
-export const Dot = createToken({ name: "Dot", pattern: /\./ });
-export const LCurly = createToken({ name: "LCurly", pattern: /\{/ });
-export const RCurly = createToken({ name: "RCurly", pattern: /\}/ });
-export const LBracket = createToken({ name: "LBracket", pattern: /\[/ });
-export const RBracket = createToken({ name: "RBracket", pattern: /\]/ });
-export const LParen = createToken({ name: "LParen", pattern: /\(/ });
-export const RParen = createToken({ name: "RParen", pattern: /\)/ });
-
-// Dans la section 5. Symboles & Ponctuation (IMPORTANT : ColonEquals AVANT Colon !)
-export const ColonEquals = createToken({ name: "ColonEquals", pattern: /:=/ });
-export const Colon = createToken({ name: "Colon", pattern: /:/ });
-export const Semicolon = createToken({ name: "Semicolon", pattern: /;/ });
-
-// L'ordre est crucial : commentaires avant symboles, mots-clés avant Identifier
-export const ALL_TOKENS = [
-  WhiteSpace,
-  LineComment,
-  BlockComment,
-  // Mots-clés
+/**
+ * Mots-clés autorisés en position de nom de membre, d'entrée d'énumération ou de clé d'objet.
+ */
+export const CONTEXTUAL_KEYWORD_TOKENS: readonly TokenType[] = [
   Namespace,
   Use,
   Metadata,
@@ -114,14 +81,46 @@ export const ALL_TOKENS = [
   TimestampType,
   BlobType,
   DocumentType,
-  True,
-  False,
-  Null,
-  // Identifiant & Littéraux
+];
+
+
+// --- 4. Littéraux Valeurs ---
+export const StringLiteral = createToken({
+  name: "StringLiteral",
+  pattern: /"(?:[^\\"]|\\(?:[bfnrtv"\\/]|u[0-9a-fA-F]{4}))*"/,
+});
+
+export const NumberLiteral = createToken({
+  name: "NumberLiteral",
+  pattern: /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/,
+});
+
+// --- 5. Symboles & Ponctuation ---
+export const At = createToken({ name: "At", pattern: /@/ });
+export const Hash = createToken({ name: "Hash", pattern: /#/ });
+export const Dollar = createToken({ name: "Dollar", pattern: /\$/ });
+export const Equals = createToken({ name: "Equals", pattern: /=/ });
+export const Comma = createToken({ name: "Comma", pattern: /,/ });
+export const Dot = createToken({ name: "Dot", pattern: /\./ });
+export const LCurly = createToken({ name: "LCurly", pattern: /\{/ });
+export const RCurly = createToken({ name: "RCurly", pattern: /\}/ });
+export const LBracket = createToken({ name: "LBracket", pattern: /\[/ });
+export const RBracket = createToken({ name: "RBracket", pattern: /\]/ });
+export const LParen = createToken({ name: "LParen", pattern: /\(/ });
+export const RParen = createToken({ name: "RParen", pattern: /\)/ });
+
+export const ColonEquals = createToken({ name: "ColonEquals", pattern: /:=/ });
+export const Colon = createToken({ name: "Colon", pattern: /:/ });
+export const Semicolon = createToken({ name: "Semicolon", pattern: /;/ });
+
+export const ALL_TOKENS = [
+  WhiteSpace,
+  LineComment,
+  BlockComment,
+  ...CONTEXTUAL_KEYWORD_TOKENS,
   Identifier,
   StringLiteral,
   NumberLiteral,
-  // Ponctuation
   At,
   Hash,
   Dollar,

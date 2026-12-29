@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
 import { AspecErrors } from "@aspec-lang/aspec-utils";
+import { describe, expect, test } from "bun:test";
 import { parseAspec } from "../src";
 
 const SAMPLE_ASPEC = `
@@ -101,5 +101,54 @@ describe("AspecParser", () => {
     `;
 
     expect(() => parseAspec(invalidSource, "broken.aspec")).toThrow(AspecErrors);
+  });
+
+  test("allows contextual keywords as member names, enum entries, and object keys", () => {
+    const source = `
+      namespace com.baali.keywords
+
+      structure DocumentWrapper {
+        @required
+        metadata: String
+        service: String
+        operation: String
+        structure: String
+        union: String
+        list: String
+        map: String
+        enum: String
+        namespace: String
+        use: String
+        apply: String
+        string: String
+        true: Boolean
+      }
+            enum KeywordEnum {
+        string = "string"
+        map = "map"
+        metadata = "metadata"
+      }
+
+      apply DocumentWrapper$metadata @required
+    `;
+    const ast = parseAspec(source, "keywords.aspec");
+    expect(ast.shapes).toHaveLength(2);
+    const docStruct = ast.shapes[0] as Extract<(typeof ast.shapes)[0], { kind: "structure" }>;
+    expect(docStruct.members.map((m) => m.name)).toEqual([
+      "metadata",
+      "service",
+      "operation",
+      "structure",
+      "union",
+      "list",
+      "map",
+      "enum",
+      "namespace",
+      "use",
+      "apply",
+      "string",
+      "true",
+    ]);
+    expect(ast.applies[0]?.rawTarget).toBe("DocumentWrapper$metadata");
   });
 });
