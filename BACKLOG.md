@@ -8,9 +8,9 @@
 
 - [x] **OpenAPI (`plugin-openapi`)** : Éviter de générer un schéma wrapper `{ contentType, id }` quand une structure de sortie n'a que des `@httpHeader` + un seul champ corps (ex: `CreatedId` avec `@httpBody id: Id` -> réponse `text/plain` directe).
 
-- [ ] **CLI (`aspec-cli`)** : Supporter les dépendances de contrats `.aspec` directement depuis `node_modules` sans devoir ajouter `node_modules/...` à la main dans `sources` de `aspec.build.yaml`.
+- [xx] **CLI (`aspec-cli`)** : Supporter les dépendances de contrats `.aspec` directement depuis `node_modules` sans devoir ajouter `node_modules/...` à la main dans `sources` de `aspec.build.yaml`.
 
-- [ ] **Prelude** : `@entity`, avec validation (au moins un membre `@identifier`, nom unique).
+- [x] **Prelude** : `@entity`, avec validation (au moins un membre `@identifier`, nom unique).
 
 - [ ] **`@aspec-lang/plugin-composition`** : `@lookup`, `@referencesEntity`, `@referencesBy`, `@extensible`, `@enriches`, `@expandable`, avec leurs validateurs.
 

@@ -226,6 +226,14 @@ structure immutable {}
 @trait(selector: "structure > member")
 structure identifier {}
 
+// Marks a structure as a domain entity. Requires at least one `@identifier` member.
+// `name` defaults to the structure name when omitted.
+@trait(selector: "structure")
+structure entity {
+    name: String
+}
+
+
 // No two entities may share this value.
 @trait(selector: "structure > member")
 structure unique {}
