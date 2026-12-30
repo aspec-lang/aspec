@@ -36,7 +36,8 @@ export async function loadPluginFromSpecifier(specifier: string, rootDir: string
   try {
     mod = (await import(pathToFileURL(entryPath).href)) as Record<string, unknown>;
   } catch (err) {
-    throw new AspecPluginLoadError(`Failed to import the module of plugin "${specifier}" (${entryPath}).`, err);
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new AspecPluginLoadError(`Failed to import the module of plugin "${specifier}" (${entryPath}): ${detail}`, err);
   }
 
   const candidate = mod.default ?? mod.plugin;

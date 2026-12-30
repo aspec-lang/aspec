@@ -52,7 +52,6 @@ The value is the name the client uses to ask for it. By convention it is the mem
 
 Rule: the member must also carry `@referencesEntity` or `@referencesBy`.")
 @trait(selector: "structure > member")
-@trait(selector: "structure > member")
 structure expandable {
     as: String
 }
