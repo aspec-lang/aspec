@@ -23,7 +23,7 @@
     },
     "packages/aspec-cli": {
       "name": "@aspec-lang/aspec-cli",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "bin": {
         "aspec": "./src/main.ts",
       },
@@ -52,7 +52,7 @@
     },
     "packages/aspec-lsp": {
       "name": "@aspec-lang/aspec-lsp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@aspec-lang/aspec-build": "workspace:*",
         "@aspec-lang/aspec-codegen": "workspace:*",
@@ -64,7 +64,7 @@
     },
     "packages/aspec-model": {
       "name": "@aspec-lang/aspec-model",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@aspec-lang/aspec-utils": "workspace:*",
         "chevrotain": "^13.7.0",
@@ -81,7 +81,7 @@
     },
     "packages/aspec-plugin-openapi": {
       "name": "@aspec-lang/plugin-openapi",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@aspec-lang/aspec-build": "workspace:*",
         "@aspec-lang/aspec-codegen": "workspace:*",
