@@ -28,7 +28,7 @@
       "name": "@aspec-lang/aspec-cli",
       "version": "0.2.0",
       "bin": {
-        "aspec": "./src/main.ts",
+        "aspec": "./dist/main.js",
       },
       "dependencies": {
         "@aspec-lang/aspec-build": "workspace:*",
@@ -56,6 +56,9 @@
     "packages/aspec-lsp": {
       "name": "@aspec-lang/aspec-lsp",
       "version": "0.2.0",
+      "bin": {
+        "aspec-lsp": "./dist/main.js",
+      },
       "dependencies": {
         "@aspec-lang/aspec-build": "workspace:*",
         "@aspec-lang/aspec-codegen": "workspace:*",
