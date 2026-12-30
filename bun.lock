@@ -41,6 +41,15 @@
         "@aspec-lang/aspec-utils": "workspace:*",
       },
     },
+    "packages/aspec-composition-traits": {
+      "name": "@aspec-lang/composition-traits",
+      "version": "0.1.0",
+      "dependencies": {
+        "@aspec-lang/aspec-build": "workspace:*",
+        "@aspec-lang/aspec-model": "workspace:*",
+        "@aspec-lang/aspec-utils": "workspace:*",
+      },
+    },
     "packages/aspec-lsp": {
       "name": "@aspec-lang/aspec-lsp",
       "version": "0.1.0",
@@ -107,6 +116,8 @@
     "@aspec-lang/aspec-model": ["@aspec-lang/aspec-model@workspace:packages/aspec-model"],
 
     "@aspec-lang/aspec-utils": ["@aspec-lang/aspec-utils@workspace:packages/aspec-utils"],
+
+    "@aspec-lang/composition-traits": ["@aspec-lang/composition-traits@workspace:packages/aspec-composition-traits"],
 
     "@aspec-lang/plugin-http": ["@aspec-lang/plugin-http@workspace:packages/aspec-plugin-http"],
 

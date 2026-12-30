@@ -2,8 +2,9 @@ import type { IToken } from "chevrotain";
 import type { SourceLocation } from "@aspec-lang/aspec-utils";
 
 export function unquoteString(raw: string): string {
-  // Utilise JSON.parse pour décoder proprement les séquences d'échappement (\n, \", \uXXXX)
-  return JSON.parse(raw) as string;
+  // Échapper les vrais retours à la ligne (multi-line strings) avant JSON.parse
+  const normalized = raw.replace(/\r\n/g, "\\n").replace(/\n/g, "\\n").replace(/\r/g, "\\r");
+  return JSON.parse(normalized) as string;
 }
 
 export function tokenLocation(token: IToken, file?: string): SourceLocation {

@@ -12,7 +12,7 @@
 
 - [x] **Prelude** : `@entity`, avec validation (au moins un membre `@identifier`, nom unique).
 
-- [ ] **`@aspec-lang/plugin-composition`** : `@lookup`, `@referencesEntity`, `@referencesBy`, `@extensible`, `@enriches`, `@expandable`, avec leurs validateurs.
+- [x] **`@aspec-lang/plugin-composition`** : `@lookup`, `@referencesEntity`, `@referencesBy`, `@extensible`, `@enriches`, `@expandable`, avec leurs validateurs.
 
 - **`@aspec-lang/aspec-model`** : Ajout de scop (integrated | domain, défaut integrated) au trait event (EventTrait) et bien forcer la validation avec de bonne pratique.
 
