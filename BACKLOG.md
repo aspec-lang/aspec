@@ -22,7 +22,7 @@
 
 - [ ] **LSP (`aspec-lsp`)** : Rename symbol (`F2`), Find All References, et Formatage automatique (`aspec fmt`).
 
-- [ ] **`@aspec-lang/plugin-protobuf`** : Génération de schema protobuf
+- [x] **`@aspec-lang/plugin-protobuf`** : Génération de schema protobuf
 
 - [ ] **`@aspec-lang/plugin-encore-ts`** : Génération de contract encore.ts
 
