@@ -1,110 +1,83 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/_static/aspec-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/_static/aspec-light.svg">
     <img alt="Aspec Logo" src="docs/_static/aspec-light.svg" width="96" height="96">
   </picture>
 
   <h1>Aspec</h1>
-
-  <p>
-    <strong>A clean, protocol-agnostic Interface Definition Language (IDL) and extensible code generation engine for modern APIs and distributed systems.</strong>
-  </p>
-
-  <p>
-    <a href="#quick-start">Quick Start</a> •
-    <a href="#why-aspec">Why Aspec</a> •
-    <a href="#packages">Packages</a> •
-    <a href="#writing-a-plugin">Writing a Plugin</a> •
-    <a href="#editor-support">VS Code Extension</a>
-  </p>
+  <p><strong>Write your API contract once. Generate OpenAPI and Protobuf from it.</strong></p>
 </div>
 
 ---
 
 ## Why Aspec?
 
-Most API specifications lock your domain model into a single transport (OpenAPI for REST, Protobuf for gRPC, AsyncAPI for brokers). **Aspec separates semantic meaning from wire protocols:**
+OpenAPI is verbose to write by hand. Protobuf makes you repeat yourself.
+Smithy has the right ideas, but comes with a Java toolchain.
+Aspec is a small contract-first language that runs on [Bun](https://bun.sh).
 
-1. **Protocol-Agnostic Core (`aspec.prelude`)**: Define data shapes, validation constraints (`@required`, `@length`, `@range`, `@pattern`, `@precision`), pagination (`@paginated`), security (`@authSchemes`, `@auth`), and domain events (`@event`, `@publishes`) once.
-2. **Opt-In Protocol Bindings**: Layer HTTP (`@http`, `@httpPath`, `@httpQuery`) or RPC (`@rpc`) traits onto the same model without changing its domain semantics.
-3. **Fail-Loud Code Generation**: Generators never silently drop constraints—if a target format cannot represent a constraint, the build fails explicitly.
-4. **First-Class Developer Experience**: Built-in Language Server (`aspec-lsp`) with real-time diagnostics, selector-aware trait completion, automatic `use` imports, and a dedicated VS Code extension.
-
----
+- **One model, several outputs.** HTTP and RPC are opt-in traits.
+- **Constraints live in the model.** `@required`, `@length`, `@range`, `@pattern` and more.
+- **No repetition.** Reuse a member from another structure with `Product$id`.
+- **Editor support.** Diagnostics, completion, go-to-definition and formatting in VS Code.
 
 ## Quick Start
 
-### 1. Initialize a Project
+### 1. Create a project
 
 ```bash
 mkdir my-api && cd my-api
 bun init -y
-bun add -d @aspec-lang/aspec-cli @aspec-lang/plugin-http @aspec-lang/plugin-openapi
+bun add -d @aspec-lang/aspec-cli @aspec-lang/plugin-http @aspec-lang/plugin-openapi @aspec-lang/plugin-rpc @aspec-lang/aspec-plugin-protobuf
 bunx aspec init
 ```
 
-### 2. Define Your Service (`models/main.aspec`)
+### 2. Write your contract (`models/main.aspec`)
 
 ```aspec
 $edition: "2026"
-namespace com.example.users
+namespace shop.catalog
 
-use aspec.http#basePath
 use aspec.http#http
 use aspec.http#httpPath
-use aspec.http#httpQuery
-use aspec.http#httpError
+use aspec.rpc#rpc
 
-enum UserRole {
-    ADMIN = "admin"
-    MEMBER = "member"
-}
-
-@error(category: "notFound", code: "USER_NOT_FOUND")
-@httpError(404)
-structure UserNotFound {
+structure Product {
     @required
-    userId: Uuid
-}
-
-structure User {
-    @required
+    @field(number: 1)
     id: Uuid
 
     @required
-    @length(min: 2, max: 100)
-    name: String
-
-    @nullable
-    role: UserRole
+    @field(number: 2)
+    @length(min: 2, max: 120)
+    title: String
 }
 
-@http(method: "get", path: "/users/{userId}")
-@tags(["Users"])
-operation GetUser {
+@error(category: "notFound", code: "PRODUCT_NOT_FOUND")
+structure ProductNotFound {
+    @field(number: 1)
+    id: Product$id
+}
+
+@rpc
+@http(method: "get", path: "/products/{id}")
+operation GetProduct {
     input := {
-        @required
         @httpPath
-        userId: Uuid
-
-        @httpQuery
-        includeAudit: Boolean
+        id: Product$id
     }
-    output: User
-    errors: [UserNotFound]
+    output: Product
+    errors: [ProductNotFound]
 }
 
-@basePath("/v1")
-@authSchemes([{ name: "bearerAuth", type: "bearer" }])
-@auth({ schemes: ["bearerAuth"] })
-service UserService {
+@rpc
+service CatalogService {
     version: "2026-01-01"
-    operations: [GetUser]
+    operations: [GetProduct]
 }
 ```
 
-### 3. Configure Generators (`aspec.build.yaml`)
+### 3. Configure the generators (`aspec.build.yaml`)
 
 ```yaml
 edition: "2026"
@@ -113,126 +86,65 @@ sources:
 dependencies:
   - "@aspec-lang/plugin-http"
   - "@aspec-lang/plugin-openapi"
+  - "@aspec-lang/plugin-rpc"
+  - "@aspec-lang/aspec-plugin-protobuf"
 plugins:
   aspec-openapi:
-    version: "3.1.0"
     output: "openapi.json"
-    title: "Users Service API"
+  aspec-protobuf:
+    output: "catalog.proto"
 ```
 
-### 4. Validate & Build
+### 4. Build
 
 ```bash
-# Validate syntax, references, trait selectors, and constraints
-bunx aspec validate
-
-# Generate canonical aspec.model.json + OpenAPI 3.1 specification in build/aspec/
 bunx aspec build
-
-# Or watch for live changes
-bunx aspec build --watch
 ```
 
----
+You get `aspec.model.json`, `openapi.json` and `catalog.proto` in `build/aspec/`.
 
-## Architecture Overview
+## Commands
 
-```text
-  .aspec files ──▶ @aspec-lang/aspec-model (Parser, Reactive Session, Validator)
-                          │
-                          ├──▶ @aspec-lang/aspec-lsp   ──▶ VS Code Extension
-                          │
-                          └──▶ @aspec-lang/aspec-build ──▶ @aspec-lang/aspec-cli
-                                      │
-                                      ├──▶ @aspec-lang/plugin-http / plugin-rpc
-                                      └──▶ @aspec-lang/plugin-openapi (3.1.0 / 3.0.3)
-```
-
----
+| Command             | Description                     |
+| :------------------ | :------------------------------ |
+| `aspec init`        | Create a new project            |
+| `aspec validate`    | Check all models                |
+| `aspec build`       | Generate the artifacts          |
+| `aspec build -w`    | Rebuild on every change         |
+| `aspec fmt`         | Format all `.aspec` files       |
+| `aspec fmt --check` | Fail if a file is not formatted |
 
 ## Packages
 
-| Package                                                       | Description                                                                                                      |
-| :------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------- |
-| [`@aspec-lang/aspec-utils`](packages/aspec-utils)             | Structured errors, source locations, and fine-grained reactive signals (`signal`, `computed`, `effect`).         |
-| [`@aspec-lang/aspec-model`](packages/aspec-model)             | IDL parser, fault-tolerant editing analyzer, reactive session, built-in prelude, validator, and JSON serializer. |
-| [`@aspec-lang/aspec-codegen`](packages/aspec-codegen)         | Target-agnostic code generation framework (`Codegen`, `CodeWriter`, `ServiceClosure`, `NamingConvention`).       |
-| [`@aspec-lang/aspec-build`](packages/aspec-build)             | `aspec.build.yaml` loader, dynamic `ModuleHost`, workspace discovery, and build runner.                          |
-| [`@aspec-lang/aspec-cli`](packages/aspec-cli)                 | CLI tool (`aspec init`, `aspec validate`, `aspec build --watch`).                                                |
-| [`@aspec-lang/aspec-lsp`](packages/aspec-lsp)                 | Language Server Protocol server for `.aspec` and `aspec.build.yaml`.                                             |
-| [`@aspec-lang/plugin-http`](packages/aspec-plugin-http)       | HTTP protocol binding traits (`aspec.http`) and `HttpBindingResolver`.                                           |
-| [`@aspec-lang/plugin-rpc`](packages/aspec-plugin-rpc)         | RPC protocol binding traits (`aspec.rpc`).                                                                       |
-| [`@aspec-lang/plugin-openapi`](packages/aspec-plugin-openapi) | OpenAPI `3.1.0` and `3.0.3` specification generator.                                                             |
+| Package                             | Description                      |
+| :---------------------------------- | :------------------------------- |
+| `@aspec-lang/aspec-cli`             | Command line tool                |
+| `@aspec-lang/aspec-model`           | Parser, validator and formatter  |
+| `@aspec-lang/aspec-build`           | Configuration, plugins and build |
+| `@aspec-lang/aspec-codegen`         | Toolkit to write generators      |
+| `@aspec-lang/aspec-lsp`             | Language server                  |
+| `@aspec-lang/aspec-utils`           | Shared utilities                 |
+| `@aspec-lang/plugin-http`           | HTTP traits                      |
+| `@aspec-lang/plugin-rpc`            | RPC traits                       |
+| `@aspec-lang/plugin-openapi`        | OpenAPI 3.1 and 3.0 generator    |
+| `@aspec-lang/aspec-plugin-protobuf` | Protobuf generator               |
+| `@aspec-lang/composition-traits`    | Cross-domain composition traits  |
 
----
+## VS Code Extension
 
-## Writing a Custom Plugin
-
-Extend `Codegen` from `@aspec-lang/aspec-codegen` and export `definePlugin(...)` from `@aspec-lang/aspec-build`:
-
-```typescript
-import { definePlugin } from "@aspec-lang/aspec-build";
-import { Codegen, CodeWriter, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
-
-interface MyOptions extends Record<string, unknown> {
-  readonly output: string;
-}
-
-class MyGenerator extends Codegen<MyOptions> {
-  public static override readonly id = "my-generator";
-
-  public static override readonly schema: PluginSchema = {
-    output: {
-      type: "string",
-      default: "generated.txt",
-      description: "Relative path of the generated file",
-    },
-  };
-
-  public override generate(ctx: CodegenContext<MyOptions>): void {
-    const writer = new CodeWriter();
-    for (const service of ctx.services) {
-      const closure = ServiceClosure.fromService(service, ctx.session);
-      writer.writeLine(`Service: ${service.id.name} (${closure.operations.length} operations)`);
-    }
-    ctx.emitArtifact(ctx.options.output, writer.toString());
-  }
-}
-
-export default definePlugin({
-  id: "my-plugin",
-  codegens: [MyGenerator],
-});
+```bash
+cd editors/vscode
+bun install
+bun run package:test
 ```
-
----
-
-## Editor Support
-
-The official **Aspec Language** extension in [`editors/vscode`](editors/vscode) provides:
-
-- TextMate syntax highlighting for `.aspec` files
-- Real-time diagnostics across multi-file workspaces
-- Context-aware completion for shapes, members, trait names (respecting `@trait(selector: ...)`), trait arguments, and `aspec.build.yaml` options
-- Automatic `use` import insertion
-- Go-to-definition (including read-only prelude and plugin definitions) and Markdown hover previews
-
----
 
 ## Development
 
 ```bash
-# Install dependencies
 bun install
-
-# Typecheck all workspace packages
 bun run typecheck
-
-# Run the full test suite
-bun test
-
-# Build production bundles and TypeScript declarations
 bun run build
+bun run test
 ```
 
 ## License

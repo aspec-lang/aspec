@@ -5,7 +5,7 @@ import { traits } from "./traits";
 export * from "./traits";
 
 export default definePlugin({
-  id: "aspec-http",
+  id: "aspec-rpc",
   preludeFiles: [resolve(import.meta.dir, "../resources/rpc.aspec")],
   traits: traits,
 });

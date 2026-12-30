@@ -18,5 +18,8 @@
   },
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+    "@aspec-lang": "."
+  }
 }

@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "@aspec-lang",
+      "dependencies": {
+        "@aspec-lang": ".",
+      },
       "devDependencies": {
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
@@ -90,6 +93,17 @@
         "@aspec-lang/plugin-http": "workspace:*",
       },
     },
+    "packages/aspec-plugin-protobuf": {
+      "name": "@aspec-lang/aspec-plugin-protobuf",
+      "version": "0.1.0",
+      "dependencies": {
+        "@aspec-lang/aspec-build": "workspace:*",
+        "@aspec-lang/aspec-codegen": "workspace:*",
+        "@aspec-lang/aspec-model": "workspace:*",
+        "@aspec-lang/aspec-utils": "workspace:*",
+        "@aspec-lang/plugin-rpc": "workspace:*",
+      },
+    },
     "packages/aspec-plugin-rpc": {
       "name": "@aspec-lang/plugin-rpc",
       "version": "0.1.0",
@@ -105,6 +119,8 @@
     },
   },
   "packages": {
+    "@aspec-lang": ["@aspec-lang@root:", {}],
+
     "@aspec-lang/aspec-build": ["@aspec-lang/aspec-build@workspace:packages/aspec-build"],
 
     "@aspec-lang/aspec-cli": ["@aspec-lang/aspec-cli@workspace:packages/aspec-cli"],
@@ -114,6 +130,8 @@
     "@aspec-lang/aspec-lsp": ["@aspec-lang/aspec-lsp@workspace:packages/aspec-lsp"],
 
     "@aspec-lang/aspec-model": ["@aspec-lang/aspec-model@workspace:packages/aspec-model"],
+
+    "@aspec-lang/aspec-plugin-protobuf": ["@aspec-lang/aspec-plugin-protobuf@workspace:packages/aspec-plugin-protobuf"],
 
     "@aspec-lang/aspec-utils": ["@aspec-lang/aspec-utils@workspace:packages/aspec-utils"],
 
