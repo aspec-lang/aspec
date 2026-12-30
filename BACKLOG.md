@@ -20,7 +20,7 @@
 
 - [ ] **`@aspec-lang/plugin-typescript`** : Génération des interfaces TypeScript et d'un client HTTP typé.
 
-- [ ] **LSP (`aspec-lsp`)** : Rename symbol (`F2`), Find All References, et Formatage automatique (`aspec fmt`).
+- [x+] **LSP (`aspec-lsp`)** : Rename symbol (`F2`), Find All References, et Formatage automatique (`aspec fmt`).
 
 - [x] **`@aspec-lang/plugin-protobuf`** : Génération de schema protobuf
 

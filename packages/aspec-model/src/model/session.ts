@@ -1,7 +1,7 @@
 import { AspecModelError, batch, signal, type AspecValidationError, type WritableSignal } from "@aspec-lang/aspec-utils";
 import type { Node } from "../nodes";
 import { parseAspec, type ParsedModelFile } from "../parser";
-import { ShapeId, type Shape } from "../shapes";
+import { MemberShape, ShapeId, type Shape } from "../shapes";
 import { TraitRegistry, type Trait } from "../traits";
 import { ControlStatementValidator } from "../validation/control.validator";
 import { DuplicateMemberValidator } from "../validation/duplicate-member.validator";
@@ -13,6 +13,7 @@ import { Prelude } from "./prelude";
 import { ShapeFactory } from "./shape-factory";
 import { ShapeResolver } from "./shape-resolver";
 import { withDefaults } from "./default-trait";
+import { inheritMember } from "./member-inheritance";
 
 export type ShapeListener = (shape: Shape) => void;
 
@@ -237,6 +238,7 @@ export class ModelSession {
       for (const [key, shape] of nextShapes) {
         const targetFile = shape.source.file;
         if (targetFile && this.$readonlyFiles.has(targetFile)) continue;
+        if (shape instanceof MemberShape) shape.retarget(shape.declaredTarget);
         const base = this.$baseTraits.get(key);
         if (base) {
           shape.setTraits(base);
@@ -263,6 +265,11 @@ export class ModelSession {
           targetShape.setTraits(merged.values());
           updatedShapes.set(targetShape.id.toString(), targetShape);
         }
+      }
+
+      for (const shape of nextShapes.values()) {
+        if (!(shape instanceof MemberShape) || (shape.source.file && this.$readonlyFiles.has(shape.source.file))) continue;
+        if (inheritMember(shape, this.$shapes)) updatedShapes.set(shape.id.toString(), shape);
       }
 
       // 4 bis. Compléter les traits avec les `@default` de leur définition

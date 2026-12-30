@@ -11,4 +11,4 @@ export * from "./trait-value.validator";
 export * from "./use.validator";
 export * from "./validator";
 export * from "./visibility";
-
+export * from "./duplicate-field.validator";

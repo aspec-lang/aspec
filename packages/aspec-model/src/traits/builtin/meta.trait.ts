@@ -44,6 +44,11 @@ export class MetaTrait extends Trait {
     return this.rawNode ?? new ObjectNode([], this.source);
   }
 
+  public get contextual(): boolean {
+    const node = this.rawNode.isObjectNode() ? this.rawNode.getMember("contextual") : undefined;
+    return node?.isBooleanNode() ? node.value : false;
+  }
+
   /**
    * Valide l'application d'un trait défini avec `@trait` sur une `targetShape`.
    */
