@@ -9,7 +9,10 @@ export class MemberShape extends Shape {
   public readonly type = "member" as const;
   public readonly container: ShapeId;
   public readonly memberName: string;
-  public readonly target: ShapeRef;
+  // public readonly target: ShapeRef;
+
+  public readonly declaredTarget: ShapeRef;
+  private $target: ShapeRef;
 
   public constructor(id: ShapeId, target: ShapeRef, traits?: Iterable<Trait>, source?: SourceLocation) {
     super(id, traits, source);
@@ -21,7 +24,16 @@ export class MemberShape extends Shape {
     }
     this.container = id.withoutMember();
     this.memberName = id.member;
-    this.target = target;
+    this.declaredTarget = target;
+    this.$target = target;
+  }
+
+  public get target(): ShapeRef {
+    return this.$target;
+  }
+
+  public retarget(ref: ShapeRef): void {
+    this.$target = ref;
   }
 
   public override validate(): readonly AspecValidationError[] {
@@ -35,15 +47,21 @@ export class MemberShape extends Shape {
       ];
     }
 
+    if (target.type === "member") {
+      return [
+        new AspecValidationError(`Member "${this.id.toString()}" cannot reuse "${target.id.toString()}": circular reference or private structure.`, {
+          code: "INVALID_MEMBER_REFERENCE",
+          location: this.target.source,
+        }),
+      ];
+    }
+
     if (!ShapeVisibility.canReference(target, this.id.namespace)) {
       return [
-        new AspecValidationError(
-          `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
-          {
-            code: "PRIVATE_SHAPE_ACCESS",
-            location: this.target.source,
-          },
-        ),
+        new AspecValidationError(`Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`, {
+          code: "PRIVATE_SHAPE_ACCESS",
+          location: this.target.source,
+        }),
       ];
     }
 

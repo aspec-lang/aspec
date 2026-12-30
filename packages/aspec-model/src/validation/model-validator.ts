@@ -8,9 +8,10 @@ import { MetadataValidator } from "./metadata.validator";
 import { TraitValueValidator } from "./trait-value.validator";
 import { UseValidator } from "./use.validator";
 import type { ShapeValidator } from "./validator";
+import { DuplicateFieldNumberValidator } from "./duplicate-field.validator";
 
 export class ModelValidator {
-  private readonly validators: ShapeValidator[] = [new TraitValidator(), new TraitValueValidator()];
+  private readonly validators: ShapeValidator[] = [new TraitValidator(), new TraitValueValidator(), new DuplicateFieldNumberValidator()];
 
   public register(validator: ShapeValidator): this {
     this.validators.push(validator);

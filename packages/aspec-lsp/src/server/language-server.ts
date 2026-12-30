@@ -1,4 +1,5 @@
 import { TextDocument } from "vscode-languageserver-textdocument";
+import { formatAspec } from "@aspec-lang/aspec-model";
 import {
   createConnection,
   MarkupKind,
@@ -38,6 +39,7 @@ export class AspecLanguageServer {
         capabilities: {
           textDocumentSync: TextDocumentSyncKind.Full,
           definitionProvider: true,
+          documentFormattingProvider: true,
           hoverProvider: true,
           completionProvider: {
             triggerCharacters: ["@", "#", ".", ":", "(", "[", "$"],
@@ -65,6 +67,16 @@ export class AspecLanguageServer {
 
     this.documents.onDidClose((event) => {
       this.workspace.markClosed(event.document.uri);
+    });
+
+    this.connection.onDocumentFormatting((params) => {
+      const doc = this.documents.get(params.textDocument.uri);
+      if (!doc || !doc.uri.endsWith(".aspec")) return [];
+
+      const original = doc.getText();
+      const formatted = formatAspec(original, { indentSize: params.options.tabSize });
+      if (formatted === original) return [];
+      return [{ range: { start: { line: 0, character: 0 }, end: doc.positionAt(original.length) }, newText: formatted }];
     });
 
     this.connection.onDefinition((params) => {
