@@ -6,6 +6,7 @@
 
   <h1>Aspec</h1>
   <p><strong>Write your API contract once. Generate OpenAPI and Protobuf from it.</strong></p>
+  <p><a href="https://aspec-lang.github.io">Documentation</a> • <a href="#quick-start">Quick Start</a></p>
 </div>
 
 ---
