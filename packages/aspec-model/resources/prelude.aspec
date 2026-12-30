@@ -525,14 +525,26 @@ list IntegerList {
 // What happened and who reacts to it is part of the domain. Topics, queues,
 // partitions and consumer groups belong to broker bindings.
 
+@private
+@closed
+enum EventScope {
+    DOMAIN = "domain"
+    INTEGRATION = "integration"
+}
+
 // The structure is a fact published by the system.
 @trait(selector: "structure")
 structure event {
     // Stable public name, e.g. "order.paid".
     @required
     name: String
+
     // Increase on breaking changes only.
     version: Integer
+
+    // Defaults to `integration`.
+    @default("integration")
+    scope: EventScope
 }
 
 // Events with the same key are delivered in order.

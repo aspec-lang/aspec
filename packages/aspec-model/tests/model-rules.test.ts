@@ -232,4 +232,76 @@ describe("Full validation of aspec-model (.aspec file order)", () => {
     expect(codes).toContain("MISSING_ENTITY_IDENTIFIER");
     expect(codes).toContain("ENTITY_IDENTIFIER_NOT_REQUIRED");
   });
+
+  test("7. Validates @event (scope defaults to integration, canonical name, orderingKey, uniqueness) and @publishes", () => {
+    const session = createFullSession();
+    const validator = new ModelValidator();
+
+    session.addSource(
+      `
+      namespace com.baali.events
+
+      @event(name: "order.paid")
+      structure OrderPaidV1 {
+        @required
+        @orderingKey
+        orderId: String
+      }
+
+      @event(name: "order.paid", version: 2, scope: "domain")
+      structure OrderPaidV2 {
+        @required
+        orderId: String
+      }
+
+      @event(name: "order.paid")
+      structure DuplicateOrderPaid {
+        @required
+        orderId: String
+      }
+
+      @event(name: "InvalidEventName")
+      structure BadNameEvent {
+        @required
+        id: String
+      }
+
+      @event(name: "order.empty")
+      structure EmptyEvent {}
+
+      @event(name: "order.bad_key")
+      structure BadOrderingKeyEvent {
+        @orderingKey
+        partitionId: String
+
+        @outputOnly
+        secret: String
+      }
+
+      structure NotAnEvent {
+        id: String
+      }
+
+      @publishes([NotAnEvent])
+      operation PayOrder {}
+      `,
+      "events.aspec",
+    );
+
+    const errors = validator.validateSession(session);
+    const codes = errors.map((e) => e.code);
+
+    expect(codes).toContain("DUPLICATE_EVENT_NAME");
+    expect(codes).toContain("INVALID_EVENT_NAME");
+    expect(codes).toContain("EMPTY_EVENT_PAYLOAD");
+    expect(codes).toContain("ORDERING_KEY_NOT_REQUIRED");
+    expect(codes).toContain("INVALID_EVENT_MEMBER_TRAIT");
+    expect(codes).toContain("PUBLISHED_SHAPE_NOT_AN_EVENT");
+
+    // Vérification des valeurs par défaut sur OrderPaidV1
+    const orderPaidShape = session.getShape("com.baali.events#OrderPaidV1")!;
+    const eventTrait = orderPaidShape.getTrait("aspec.prelude#event") as { scope: string; version: number };
+    expect(eventTrait.scope).toBe("integration");
+    expect(eventTrait.version).toBe(1);
+  });
 });
