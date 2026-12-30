@@ -2,7 +2,7 @@
   "name": "aspec-vscode",
   "displayName": "Aspec Language",
   "description": "Support du langage Aspec (coloration syntaxique et serveur LSP)",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "publisher": "vanetec",
   "main": "./dist/extension.js",
   "icon": "icons/icon.png",
@@ -74,7 +74,7 @@
     "prepare:docs": "bun -e 'const md = await Bun.file(\"../../README.md\").text(); await Bun.write(\"README.md\", md.replace(/<div align=\"center\">[\\s\\S]*?<\\/div>\\s*---\\s*/m, \"# Aspec Language\\n\\n\")); await Bun.write(\"LICENSE\", Bun.file(\"../../LICENSE\"));'",
     "clean:docs": "rm -f README.md LICENSE",
     "package": "bun run prepare:docs && bun run build && bunx @vscode/vsce package --no-dependencies && bun run clean:docs",
-    "install:vsix": "code --install-extension aspec-vscode-0.2.2.vsix --force",
+    "install:vsix": "code --install-extension aspec-vscode-0.2.3.vsix --force",
     "package:test": "bun run package && bun run install:vsix",
     "build": "bun build ./src/extension.ts --outfile ./dist/extension.js --external vscode --format cjs --target node && bun build ../../packages/aspec-lsp/src/main.ts --outfile ./dist/server.js --target bun"
   },
