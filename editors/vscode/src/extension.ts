@@ -91,22 +91,19 @@ export function activate(context: vscode.ExtensionContext): void {
   let pending: NodeJS.Timeout | undefined;
   let restarting = Promise.resolve();
 
-  // Nouveau processus = session, registre de traits et cache de modules vierges.
   const restart = () => {
     clearTimeout(pending);
     pending = setTimeout(() => {
-      restarting = restarting
-        .then(() => languageClient.restart())
-        .catch((error) => void vscode.window.showErrorMessage(`Aspec: restart failed (${error})`));
+      restarting = restarting.then(() => languageClient.restart()).catch((error) => void vscode.window.showErrorMessage(`Aspec: restart failed (${error})`));
     }, 300);
   };
 
-  const buildConfig = vscode.workspace.createFileSystemWatcher("**/aspec.build.yaml");
+  const configWatcher = vscode.workspace.createFileSystemWatcher("**/{aspec.build.yaml,bun.lock,package.json}");
   context.subscriptions.push(
-    buildConfig,
-    buildConfig.onDidCreate(restart),
-    buildConfig.onDidChange(restart),
-    buildConfig.onDidDelete(restart),
+    configWatcher,
+    configWatcher.onDidCreate(restart),
+    configWatcher.onDidChange(restart),
+    configWatcher.onDidDelete(restart),
     vscode.commands.registerCommand("aspec.restartServer", restart),
   );
 

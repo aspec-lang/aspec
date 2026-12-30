@@ -18,7 +18,7 @@ export class ExtensibleTrait extends Trait {
   }
 
   public override validateShape(target: Shape, session: ModelSession): void {
-    if (target instanceof StructureShape) {
+    if (target.type === "structure") {
       if (!target.hasTrait(EntityTrait)) {
         throw new AspecValidationError(`Structure "${target.id.toString()}" marked @extensible must also be marked with "@entity".`, {
           code: "EXTENSIBLE_REQUIRES_ENTITY",
@@ -28,11 +28,12 @@ export class ExtensibleTrait extends Trait {
       return;
     }
 
-    if (target instanceof MemberShape) {
-      const parent = session.getShape(target.container);
-      if (parent instanceof StructureShape && !parent.hasTrait(ExtensibleTrait)) {
+    if (target.type === "member") {
+      const member = target as MemberShape;
+      const parent = session.getShape(member.container);
+      if (parent?.type === "structure" && !(parent as StructureShape).hasTrait(ExtensibleTrait)) {
         throw new AspecValidationError(
-          `Member "${target.id.toString()}" cannot be marked @extensible because enclosing structure "${parent.id.toString()}" is not marked with "@extensible".`,
+          `Member "${member.id.toString()}" cannot be marked @extensible because enclosing structure "${parent.id.toString()}" is not marked with "@extensible".`,
           { code: "EXTENSIBLE_SLOT_OUTSIDE_EXTENSIBLE_STRUCTURE", location: this.source },
         );
       }

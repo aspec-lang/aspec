@@ -1,16 +1,5 @@
 import type { CodeWriter } from "@aspec-lang/aspec-codegen";
-import {
-  LengthTrait,
-  ListShape,
-  MapShape,
-  PatternTrait,
-  Prelude,
-  RangeTrait,
-  RequiredTrait,
-  UniqueItemsTrait,
-  type MemberShape,
-  type Shape,
-} from "@aspec-lang/aspec-model";
+import { LengthTrait, PatternTrait, Prelude, RangeTrait, RequiredTrait, UniqueItemsTrait, type MemberShape, type Shape } from "@aspec-lang/aspec-model";
 
 const PROTOVALIDATE_IMPORT = "buf/validate/validate.proto";
 
@@ -45,7 +34,6 @@ export class ProtovalidateMapper {
       options.push("(buf.validate.field).required = true");
     }
 
-    // 1. Contraintes de chaîne (@length, @pattern, @format)
     if (target?.type === "string") {
       const stringRules: Record<string, string | number | boolean> = {};
       const length = getTrait<LengthTrait>(LengthTrait);
@@ -84,7 +72,6 @@ export class ProtovalidateMapper {
       }
     }
 
-    // 2. Contraintes numériques (@range)
     const range = getTrait<RangeTrait>(RangeTrait);
     if (range) {
       const numRules: Record<string, number> = {};
@@ -99,8 +86,7 @@ export class ProtovalidateMapper {
       }
     }
 
-    // 3. Contraintes de liste (@length, @uniqueItems)
-    if (target instanceof ListShape || target?.id.toString() === "aspec.prelude#StringList") {
+    if (target?.type === "list" || target?.id.toString() === "aspec.prelude#StringList") {
       const repeatedRules: Record<string, number | boolean> = {};
       const length = getTrait<LengthTrait>(LengthTrait);
       if (length?.min !== undefined) repeatedRules.min_items = length.min;
@@ -114,8 +100,7 @@ export class ProtovalidateMapper {
       }
     }
 
-    // 4. Contraintes de map (@length)
-    if (target instanceof MapShape || target?.id.toString() === "aspec.prelude#StringMap") {
+    if (target?.type === "map" || target?.id.toString() === "aspec.prelude#StringMap") {
       const mapRules: Record<string, number> = {};
       const length = getTrait<LengthTrait>(LengthTrait);
       if (length?.min !== undefined) mapRules.min_pairs = length.min;

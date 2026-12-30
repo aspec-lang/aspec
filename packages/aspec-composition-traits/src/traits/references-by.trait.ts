@@ -1,15 +1,4 @@
-import {
-    EnumShape,
-    MemberShape,
-    ShapeId,
-    StringNode,
-    StringShape,
-    StructureShape,
-    Trait,
-    type ModelSession,
-    type Node,
-    type Shape,
-} from "@aspec-lang/aspec-model";
+import { MemberShape, ShapeId, StringNode, StructureShape, Trait, type ModelSession, type Node, type Shape } from "@aspec-lang/aspec-model";
 import { AspecValidationError, type SourceLocation } from "@aspec-lang/aspec-utils";
 
 export class ReferencesByTrait extends Trait {
@@ -31,35 +20,37 @@ export class ReferencesByTrait extends Trait {
   }
 
   public override validateShape(target: Shape, session: ModelSession): void {
-    if (!(target instanceof MemberShape)) return;
+    if (target.type !== "member") return;
+    const member = target as MemberShape;
 
     if (this.memberName.trim().length === 0) {
-      throw new AspecValidationError(`The discriminator member name in @referencesBy on "${target.id.toString()}" cannot be empty.`, {
+      throw new AspecValidationError(`The discriminator member name in @referencesBy on "${member.id.toString()}" cannot be empty.`, {
         code: "INVALID_REFERENCES_BY_MEMBER",
         location: this.source,
       });
     }
 
-    if (this.memberName === target.memberName) {
-      throw new AspecValidationError(`Member "${target.id.toString()}" cannot reference itself in @referencesBy.`, {
+    if (this.memberName === member.memberName) {
+      throw new AspecValidationError(`Member "${member.id.toString()}" cannot reference itself in @referencesBy.`, {
         code: "SELF_REFERENCES_BY",
         location: this.source,
       });
     }
 
-    const container = session.getShape(target.container);
-    if (!(container instanceof StructureShape)) return;
+    const container = session.getShape(member.container);
+    if (container?.type !== "structure") return;
+    const containerStruct = container as StructureShape;
 
-    const discriminator = container.getMember(this.memberName);
+    const discriminator = containerStruct.getMember(this.memberName);
     if (!discriminator) {
       throw new AspecValidationError(
-        `Discriminator member "${this.memberName}" referenced by @referencesBy on "${target.id.toString()}" was not found in "${container.id.toString()}".`,
+        `Discriminator member "${this.memberName}" referenced by @referencesBy on "${member.id.toString()}" was not found in "${containerStruct.id.toString()}".`,
         { code: "UNRESOLVED_REFERENCES_BY_MEMBER", location: this.source },
       );
     }
 
     const discTarget = discriminator.target.target;
-    if (discTarget && !(discTarget instanceof StringShape) && !(discTarget instanceof EnumShape)) {
+    if (discTarget && discTarget.type !== "string" && discTarget.type !== "enum") {
       throw new AspecValidationError(
         `Discriminator member "${discriminator.id.toString()}" in @referencesBy must target a string or enum (got "${discTarget.type}").`,
         { code: "INVALID_REFERENCES_BY_TYPE", location: this.source },

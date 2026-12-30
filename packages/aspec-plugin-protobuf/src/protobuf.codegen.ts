@@ -165,12 +165,12 @@ export class ProtobufCodegen extends Codegen<ProtobufCodegenOptions> {
     for (const shape of closure.orderedShapes) {
       if (shape.id.namespace === Prelude.namespace) continue;
 
-      if (shape instanceof EnumShape) {
-        emitter.emitEnum(shape);
-      } else if (shape instanceof StructureShape) {
-        emitter.emitStructure(shape);
-      } else if (shape instanceof UnionShape) {
-        emitter.emitUnion(shape);
+      if (shape.type === "enum") {
+        emitter.emitEnum(shape as EnumShape);
+      } else if (shape.type === "structure") {
+        emitter.emitStructure(shape as StructureShape);
+      } else if (shape.type === "union") {
+        emitter.emitUnion(shape as UnionShape);
       }
     }
 
