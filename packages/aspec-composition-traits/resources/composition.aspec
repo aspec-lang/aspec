@@ -1,0 +1,84 @@
+$edition: "2026"
+
+// =============================================================================
+// Aspec Composition Traits
+// =============================================================================
+// Opt-in: `use aspec.composition#enriches`.
+//
+// Lets independent domains describe how their data fits together WITHOUT
+// importing each other's contracts. Domains only share entity names and key
+// formats. The composer, which reads every published contract, checks that the
+// pieces match.
+//
+// These traits describe types and intent. They impose no database, search
+// engine, broker or protocol.
+// =============================================================================
+
+namespace aspec.composition
+
+
+// =============================================================================
+// 1. Entity resolution
+// =============================================================================
+
+@documentation("Marks the batch operation that the owning domain exposes to fetch entities by their keys.
+
+The value is the entity name, as declared by `@entity`, for example `catalog.product`.
+
+Rules: one lookup per entity, declared by its owner. The operation takes a list of keys and returns the matching entities.")
+@trait(selector: "operation")
+string lookup
+
+
+// =============================================================================
+// 2. References between domains
+// =============================================================================
+
+@documentation("Declares that this member holds the key, or the list of keys, of an entity owned by another domain.
+
+The value is the entity name, for example `catalog.product`. The other contract is not imported: the composer checks that the entity exists and that the key formats match.")
+@trait(selector: "structure > member", conflicts: [referencesBy])
+string referencesEntity
+
+@documentation("Like `@referencesEntity`, when the kind of entity is only known at runtime.
+
+The value is the name of a sibling member that carries the entity name. Use it for polymorphic references such as comments, likes or attachments.")
+@trait(selector: "structure > member", conflicts: [referencesEntity])
+string referencesBy
+
+@documentation("Allows a client to ask for the referenced entity to be embedded in the response.
+
+The value is the name the client uses to ask for it. By convention it is the member name without its trailing `Id` or `Ids`. Each binding decides how the request is expressed.
+
+Rule: the member must also carry `@referencesEntity` or `@referencesBy`.")
+@trait(selector: "structure > member")
+@trait(selector: "structure > member")
+structure expandable {
+    as: String
+}
+
+
+
+// =============================================================================
+// 3. Schema enrichment
+// =============================================================================
+
+@documentation("Opens an entity structure to fields contributed by other domains.
+
+Put it on the structure to declare that it can be enriched, and on each member that acts as a slot, for example `query` or `filter`. Contributions may only fill those slots. Every other member stays under the sole control of the owner.")
+@trait(selector: ":is(structure, structure > member)")
+structure extensible {}
+
+@documentation("Contributes fields to an entity owned by another domain. The owner does not need to know about it.
+
+The value is the entity name, for example `catalog.product`.
+
+Shape of a contribution:
+- exactly one `@identifier` member, holding the key of the enriched entity;
+- every other member is named after an `@extensible` slot of that entity and targets a structure with the new fields.
+
+For clients, the new fields are always optional: the contributing domain may not have provided them yet. Two domains cannot add the same field to the same slot.
+
+This is a type contract. How the values reach the entity, for example through events, is decided by the implementation.")
+@trait(selector: "structure")
+string enriches
