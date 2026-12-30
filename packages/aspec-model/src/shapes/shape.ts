@@ -48,16 +48,10 @@ export abstract class Shape implements FromSourceLocation {
     return map;
   }
 
-  /**
-   * Lecture réactive de tous les traits appliqués à cette shape.
-   */
   public get traits(): ReadonlyMap<string, Trait> {
     return this.$traits.get();
   }
 
-  /**
-   * Remplace les traits de la shape (notifie uniquement les observateurs de cette shape).
-   */
   public setTraits(traits: Iterable<Trait>): void {
     this.$traits.set(this.buildTraitMap(traits));
   }
@@ -75,7 +69,7 @@ export abstract class Shape implements FromSourceLocation {
     if (!found) return undefined;
 
     if (this.isTraitConstructor(traitOrId)) {
-      return found instanceof traitOrId ? found : undefined;
+      return found instanceof traitOrId || found.id.toString() === traitOrId.id.toString() ? (found as T) : undefined;
     }
     return found;
   }

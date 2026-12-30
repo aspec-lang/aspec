@@ -119,21 +119,23 @@ export class OpenApiSchemaMapper {
   private buildShapeSchema(shape: Shape): Record<string, unknown> {
     let schema: Record<string, unknown>;
 
-    if (shape instanceof StructureShape) {
-      schema = this.buildObjectFromMembers([...shape.members.values()]);
-    } else if (shape instanceof UnionShape) {
-      const variants = [...shape.members.values()].map((m) => ({
+    if (shape.type === "structure") {
+      schema = this.buildObjectFromMembers([...(shape as StructureShape).members.values()]);
+    } else if (shape.type === "union") {
+      const variants = [...(shape as UnionShape).members.values()].map((m) => ({
         type: "object",
         properties: { [m.memberName]: this.mapMember(m) },
         required: [m.memberName],
       }));
       schema = { oneOf: variants };
-    } else if (shape instanceof EnumShape) {
-      schema = { type: "string", enum: [...shape.entries.values()].map((e) => e.value) };
-    } else if (shape instanceof ListShape) {
-      schema = { type: "array", items: shape.hasMember("member") ? this.mapMember(shape.member) : {} };
-    } else if (shape instanceof MapShape) {
-      schema = { type: "object", additionalProperties: shape.hasMember("value") ? this.mapMember(shape.value) : {} };
+    } else if (shape.type === "enum") {
+      schema = { type: "string", enum: [...(shape as EnumShape).entries.values()].map((e) => e.value) };
+    } else if (shape.type === "list") {
+      const list = shape as ListShape;
+      schema = { type: "array", items: list.hasMember("member") ? this.mapMember(list.member) : {} };
+    } else if (shape.type === "map") {
+      const map = shape as MapShape;
+      schema = { type: "object", additionalProperties: map.hasMember("value") ? this.mapMember(map.value) : {} };
     } else {
       schema = this.mapPrimitive(shape);
     }

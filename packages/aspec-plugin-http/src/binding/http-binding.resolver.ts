@@ -1,14 +1,14 @@
 import { OperationShape, ServiceShape, StructureShape, type MemberShape } from "@aspec-lang/aspec-model";
 import {
-    BasePathTrait,
-    HttpBodyTrait,
-    HttpErrorTrait,
-    HttpHeaderTrait,
-    HttpPathTrait,
-    HttpQueryTrait,
-    HttpStatusTrait,
-    HttpTrait,
-    type HttpMethodValue,
+  BasePathTrait,
+  HttpBodyTrait,
+  HttpErrorTrait,
+  HttpHeaderTrait,
+  HttpPathTrait,
+  HttpQueryTrait,
+  HttpStatusTrait,
+  HttpTrait,
+  type HttpMethodValue,
 } from "../traits";
 
 export interface HttpNamedParameter {
@@ -108,8 +108,9 @@ export class HttpBindingResolver {
     let explicitInputBody: MemberShape | undefined;
 
     const inputShape = operation.input?.target;
-    if (inputShape instanceof StructureShape) {
-      for (const member of inputShape.members.values()) {
+    if (inputShape?.type === "structure") {
+      const inStruct = inputShape as StructureShape;
+      for (const member of inStruct.members.values()) {
         const pathTrait = member.getTrait(HttpPathTrait);
         if (pathTrait) {
           pathParams.push({ member, wireName: pathTrait.name ?? member.memberName });
@@ -141,8 +142,14 @@ export class HttpBindingResolver {
         queryParams.push({ member, wireName: member.memberName });
       }
     } else if (unannotatedInputMembers.length > 0) {
-      if (inputShape instanceof StructureShape && !inputShape.isInline && pathParams.length === 0 && queryParams.length === 0 && headerParams.length === 0) {
-        inputBody = { kind: "structure", structure: inputShape };
+      if (
+        inputShape?.type === "structure" &&
+        !(inputShape as StructureShape).isInline &&
+        pathParams.length === 0 &&
+        queryParams.length === 0 &&
+        headerParams.length === 0
+      ) {
+        inputBody = { kind: "structure", structure: inputShape as StructureShape };
       } else {
         inputBody = { kind: "fields", members: Object.freeze([...unannotatedInputMembers]) };
       }
@@ -154,8 +161,9 @@ export class HttpBindingResolver {
     let outputStatusMember: MemberShape | undefined;
 
     const outputShape = operation.output?.target;
-    if (outputShape instanceof StructureShape) {
-      for (const member of outputShape.members.values()) {
+    if (outputShape?.type === "structure") {
+      const outStruct = outputShape as StructureShape;
+      for (const member of outStruct.members.values()) {
         const headerTrait = member.getTrait(HttpHeaderTrait);
         if (headerTrait) {
           outputHeaders.push({ member, wireName: headerTrait.name ?? member.memberName });
@@ -177,8 +185,8 @@ export class HttpBindingResolver {
     if (explicitOutputBody) {
       outputBody = { kind: "member", member: explicitOutputBody };
     } else if (remainingOutputMembers.length > 0) {
-      if (outputShape instanceof StructureShape && !outputShape.isInline && outputHeaders.length === 0 && outputStatusMember === undefined) {
-        outputBody = { kind: "structure", structure: outputShape };
+      if (outputShape?.type === "structure" && !(outputShape as StructureShape).isInline && outputHeaders.length === 0 && outputStatusMember === undefined) {
+        outputBody = { kind: "structure", structure: outputShape as StructureShape };
       } else {
         outputBody = { kind: "fields", members: Object.freeze([...remainingOutputMembers]) };
       }
@@ -187,8 +195,8 @@ export class HttpBindingResolver {
     const errors: HttpErrorBinding[] = [];
     for (const errRef of operation.errors) {
       const target = errRef.target;
-      if (target instanceof StructureShape) {
-        errors.push(this.resolveError(target));
+      if (target?.type === "structure") {
+        errors.push(this.resolveError(target as StructureShape));
       }
     }
 
@@ -215,8 +223,8 @@ export class HttpBindingResolver {
 
     for (const opRef of service.operations) {
       const op = opRef.target;
-      if (op instanceof OperationShape) {
-        const resolved = this.resolveOperation(op, basePath);
+      if (op?.type === "operation") {
+        const resolved = this.resolveOperation(op as OperationShape, basePath);
         if (resolved) {
           bindings.push(resolved);
         }

@@ -1,16 +1,5 @@
+import { MemberShape, ModelSession, Node, ObjectNode, OperationShape, RequiredTrait, Shape, ShapeId, StructureShape, Trait } from "@aspec-lang/aspec-model";
 import { AspecValidationError, type SourceLocation } from "@aspec-lang/aspec-utils";
-import {
-  MemberShape,
-  ModelSession,
-  Node,
-  ObjectNode,
-  OperationShape,
-  RequiredTrait,
-  Shape,
-  ShapeId,
-  StructureShape,
-  Trait
-} from "@aspec-lang/aspec-model";
 import { HttpBodyTrait, HttpPathTrait } from "./http-bindings.traits";
 
 export type HttpMethodValue = "get" | "head" | "post" | "put" | "patch" | "delete" | "options";
@@ -51,9 +40,6 @@ export class HttpTrait extends Trait {
     return this.rawNode ?? new ObjectNode([], this.source);
   }
 
-  /**
-   * Extrait et valide les `{placeholder}` présents dans `this.path`.
-   */
   public extractPathLabels(): string[] {
     if (!this.path.startsWith("/")) {
       throw new AspecValidationError(`The HTTP path "${this.path}" in @http must start with "/".`, { code: "INVALID_HTTP_PATH", location: this.source });
@@ -114,25 +100,26 @@ export class HttpTrait extends Trait {
   }
 
   public override validateShape(target: Shape, _session: ModelSession): void {
-    if (!(target instanceof OperationShape)) return;
+    if (target.type !== "operation") return;
+    const operation = target as OperationShape;
 
     if (!Number.isInteger(this.code) || this.code < 100 || this.code > 599) {
       throw new AspecValidationError(
-        `Invalid HTTP status code (${this.code}) in @http on "${target.id.toString()}". Expected an integer between 100 and 599.`,
+        `Invalid HTTP status code (${this.code}) in @http on "${operation.id.toString()}". Expected an integer between 100 and 599.`,
         { code: "INVALID_HTTP_STATUS", location: this.source },
       );
     }
 
     const pathLabels = this.extractPathLabels();
-    const inputShape = target.input?.target;
-    const outputShape = target.output?.target;
+    const inputShape = operation.input?.target;
+    const outputShape = operation.output?.target;
 
-    // Vérifier les liaisons @httpPath et @httpBody sur l'input
     const boundPathMembers = new Map<string, MemberShape>();
     let inputBodyCount = 0;
 
-    if (inputShape instanceof StructureShape) {
-      for (const member of inputShape.members.values()) {
+    if (inputShape?.type === "structure") {
+      const inStruct = inputShape as StructureShape;
+      for (const member of inStruct.members.values()) {
         const pathTrait = member.getTrait(HttpPathTrait);
         if (pathTrait) {
           const effectiveName = pathTrait.name ?? member.memberName;
@@ -149,7 +136,7 @@ export class HttpTrait extends Trait {
         if (member.hasTrait(HttpBodyTrait)) {
           inputBodyCount++;
           if (inputBodyCount > 1) {
-            throw new AspecValidationError(`Only one member of "${inputShape.id.toString()}" can have "@httpBody".`, {
+            throw new AspecValidationError(`Only one member of "${inStruct.id.toString()}" can have "@httpBody".`, {
               code: "MULTIPLE_HTTP_BODY_MEMBERS",
               location: member.source,
             });
@@ -158,35 +145,33 @@ export class HttpTrait extends Trait {
       }
     }
 
-    // 1. Chaque `{label}` dans `@http(path: ...)` doit avoir un membre `@httpPath` correspondant
     for (const label of pathLabels) {
       if (!boundPathMembers.has(label)) {
         throw new AspecValidationError(
-          `Path parameter "{${label}}" of "${this.path}" is not bound to any @httpPath member in the input of "${target.id.toString()}".`,
+          `Path parameter "{${label}}" of "${this.path}" is not bound to any @httpPath member in the input of "${operation.id.toString()}".`,
           { code: "UNBOUND_HTTP_PATH_LABEL", location: this.source },
         );
       }
     }
 
-    // 2. Chaque membre `@httpPath` doit correspondre à un `{label}` dans `path`
     const labelSet = new Set(pathLabels);
     for (const [label, member] of boundPathMembers) {
       if (!labelSet.has(label)) {
-        throw new AspecValidationError(
-          `Member "${member.id.toString()}" has @httpPath("${label}"), but "{${label}}" is missing from path "${this.path}".`,
-          { code: "ORPHAN_HTTP_PATH_MEMBER", location: member.source },
-        );
+        throw new AspecValidationError(`Member "${member.id.toString()}" has @httpPath("${label}"), but "{${label}}" is missing from path "${this.path}".`, {
+          code: "ORPHAN_HTTP_PATH_MEMBER",
+          location: member.source,
+        });
       }
     }
 
-    // 3. Un seul `@httpBody` autorisé sur l'output
-    if (outputShape instanceof StructureShape) {
+    if (outputShape?.type === "structure") {
+      const outStruct = outputShape as StructureShape;
       let outputBodyCount = 0;
-      for (const member of outputShape.members.values()) {
+      for (const member of outStruct.members.values()) {
         if (member.hasTrait(HttpBodyTrait)) {
           outputBodyCount++;
           if (outputBodyCount > 1) {
-            throw new AspecValidationError(`Only one member of "${outputShape.id.toString()}" can have "@httpBody".`, {
+            throw new AspecValidationError(`Only one member of "${outStruct.id.toString()}" can have "@httpBody".`, {
               code: "MULTIPLE_HTTP_BODY_MEMBERS",
               location: member.source,
             });

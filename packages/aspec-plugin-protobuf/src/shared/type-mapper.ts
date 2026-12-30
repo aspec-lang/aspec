@@ -1,6 +1,8 @@
 import { CodeWriter } from "@aspec-lang/aspec-codegen";
-import { EnumShape, ListShape, MapShape, Prelude, SimpleShape, StructureShape, UnionShape, type Shape } from "@aspec-lang/aspec-model";
+import { ListShape, MapShape, Prelude, SimpleShape, type Shape } from "@aspec-lang/aspec-model";
 import { AspecValidationError } from "@aspec-lang/aspec-utils";
+
+const SIMPLE_SHAPE_TYPES = new Set(["string", "integer", "long", "float", "double", "boolean", "blob", "timestamp", "document"]);
 
 export class ProtobufTypeMapper {
   public resolveType(shape: Shape | undefined, writer: CodeWriter, currentPackage: string): string {
@@ -35,13 +37,14 @@ export class ProtobufTypeMapper {
       }
     }
 
-    if (shape instanceof SimpleShape) {
-      return this.mapPrimitiveKind(shape, writer);
+    if (SIMPLE_SHAPE_TYPES.has(shape.type)) {
+      return this.mapPrimitiveKind(shape as SimpleShape, writer);
     }
 
-    if (shape instanceof ListShape) {
-      const itemTarget = shape.hasMember("member") ? shape.member.target.target : undefined;
-      if (itemTarget instanceof ListShape || itemTarget instanceof MapShape) {
+    if (shape.type === "list") {
+      const listShape = shape as ListShape;
+      const itemTarget = listShape.hasMember("member") ? listShape.member.target.target : undefined;
+      if (itemTarget?.type === "list" || itemTarget?.type === "map") {
         throw new AspecValidationError(
           `Protobuf does not allow nested repeated/map directly in list "${shape.id.toString()}". Wrap the inner collection in a structure.`,
           { code: "PROTOBUF_NESTED_COLLECTION", location: shape.source },
@@ -51,21 +54,22 @@ export class ProtobufTypeMapper {
       return `repeated ${innerType}`;
     }
 
-    if (shape instanceof MapShape) {
-      const keyTarget = shape.hasMember("key") ? shape.key.target.target : undefined;
-      const valTarget = shape.hasMember("value") ? shape.value.target.target : undefined;
-      if (valTarget instanceof ListShape || valTarget instanceof MapShape) {
+    if (shape.type === "map") {
+      const mapShape = shape as MapShape;
+      const keyTarget = mapShape.hasMember("key") ? mapShape.key.target.target : undefined;
+      const valTarget = mapShape.hasMember("value") ? mapShape.value.target.target : undefined;
+      if (valTarget?.type === "list" || valTarget?.type === "map") {
         throw new AspecValidationError(`Protobuf does not allow repeated/map values directly in map "${shape.id.toString()}". Wrap the value in a structure.`, {
           code: "PROTOBUF_NESTED_COLLECTION",
           location: shape.source,
         });
       }
-      const keyType = keyTarget instanceof EnumShape ? "string" : this.resolveType(keyTarget, writer, currentPackage);
+      const keyType = keyTarget?.type === "enum" ? "string" : this.resolveType(keyTarget, writer, currentPackage);
       const valType = this.resolveType(valTarget, writer, currentPackage);
       return `map<${keyType}, ${valType}>`;
     }
 
-    if (shape instanceof StructureShape || shape instanceof UnionShape || shape instanceof EnumShape) {
+    if (shape.type === "structure" || shape.type === "union" || shape.type === "enum") {
       if (shape.id.namespace !== currentPackage) {
         return `${shape.id.namespace}.${shape.id.name}`;
       }
@@ -98,7 +102,6 @@ export class ProtobufTypeMapper {
         writer.addImport("google/protobuf/struct.proto", "google.protobuf.Struct");
         return "google.protobuf.Struct";
       default:
-        // return "bytes";
         throw new AspecValidationError(`Cannot map shape "${shape.id.toString()}" (type "${shape.type}") to a Protobuf type.`, {
           code: "PROTOBUF_UNSUPPORTED_TYPE",
           location: shape.source,

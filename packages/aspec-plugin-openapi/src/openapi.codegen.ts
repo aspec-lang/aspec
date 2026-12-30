@@ -128,7 +128,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
 
       for (const s of [...closure.enums, ...closure.structures, ...closure.unions, ...closure.lists, ...closure.maps]) {
         if ("isInline" in s && s.isInline) continue;
-        if (s instanceof StructureShape && isHttpBindingEnvelope(s)) continue;
+        if (s.type === "structure" && isHttpBindingEnvelope(s as StructureShape)) continue;
         schemaMapper.registerComponent(s);
       }
 

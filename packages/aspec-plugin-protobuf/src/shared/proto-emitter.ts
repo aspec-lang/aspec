@@ -2,8 +2,6 @@ import { CodeWriter, NamingConvention } from "@aspec-lang/aspec-codegen";
 import {
   EnumShape,
   FieldTrait,
-  ListShape,
-  MapShape,
   OperationShape,
   Prelude,
   ReservedTrait,
@@ -91,7 +89,7 @@ export class ProtobufEmitter {
     const entriesWithNumbers: { name: string; number: number; deprecated: boolean }[] = [];
 
     for (const entry of shape.entries.values()) {
-      const fieldTrait = entry.traits.find((t): t is FieldTrait => t instanceof FieldTrait);
+      const fieldTrait = entry.traits.find((t) => t.id.toString() === FieldTrait.id.toString()) as FieldTrait | undefined;
       if (!fieldTrait || fieldTrait.number === undefined) {
         throw new AspecValidationError(`Enum entry "${shape.id.toString()}.${entry.name}" must declare "@field(number: N)" for Protobuf code generation.`, {
           code: "MISSING_PROTOBUF_FIELD_NUMBER",
@@ -139,8 +137,7 @@ export class ProtobufEmitter {
       this.writeDocComment(member);
       const targetShape = member.target.target;
       const protoType = this.typeMapper.resolveType(targetShape, this.writer, this.currentPackage);
-      const isRepeatedOrMap =
-        targetShape instanceof ListShape || targetShape instanceof MapShape || protoType.startsWith("repeated ") || protoType.startsWith("map<");
+      const isRepeatedOrMap = targetShape?.type === "list" || targetShape?.type === "map" || protoType.startsWith("repeated ") || protoType.startsWith("map<");
 
       const qualifier = this.dialect.formatFieldQualifier(member, isRepeatedOrMap);
       const fieldOpts = this.formatFieldOptions(member);
@@ -189,15 +186,16 @@ export class ProtobufEmitter {
 
     for (const opRef of service.operations) {
       const op = opRef.target;
-      if (!(op instanceof OperationShape)) continue;
+      if (!op || op.type !== "operation") continue;
+      const operation = op as OperationShape;
 
-      this.writeDocComment(op);
-      const rpcTraitNode = op.getTrait("aspec.rpc#rpc")?.toNode();
+      this.writeDocComment(operation);
+      const rpcTraitNode = operation.getTrait("aspec.rpc#rpc")?.toNode();
       const customName = rpcTraitNode?.isObjectNode() ? rpcTraitNode.getMember("name")?.toJson() : undefined;
-      const rpcName = typeof customName === "string" && customName.trim().length > 0 ? customName.trim() : op.id.name;
+      const rpcName = typeof customName === "string" && customName.trim().length > 0 ? customName.trim() : operation.id.name;
 
-      const inputShape = op.input?.target;
-      const outputShape = op.output?.target;
+      const inputShape = operation.input?.target;
+      const outputShape = operation.output?.target;
 
       const inputType = this.resolveRpcIoType(inputShape);
       const outputType = this.resolveRpcIoType(outputShape);
@@ -205,7 +203,7 @@ export class ProtobufEmitter {
       const clientStream = this.hasStreamingMember(inputShape) ? "stream " : "";
       const serverStream = this.hasStreamingMember(outputShape) ? "stream " : "";
 
-      if (op.hasTrait(Prelude.id("deprecated"))) {
+      if (operation.hasTrait(Prelude.id("deprecated"))) {
         this.writer.openBlock(`rpc ${rpcName} (${clientStream}${inputType}) returns (${serverStream}${outputType})`);
         this.writer.writeLine("option deprecated = true;");
         this.writer.closeBlock();
@@ -226,9 +224,9 @@ export class ProtobufEmitter {
   }
 
   private hasStreamingMember(ioShape: Shape | undefined): boolean {
-    if (!(ioShape instanceof StructureShape)) return false;
+    if (!ioShape || ioShape.type !== "structure") return false;
     const streamingId = Prelude.id("streaming");
-    for (const member of ioShape.members.values()) {
+    for (const member of (ioShape as StructureShape).members.values()) {
       if (member.hasTrait(streamingId)) return true;
     }
     return false;

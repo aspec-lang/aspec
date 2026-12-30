@@ -88,7 +88,6 @@ structure Product {
     @expandable(as: "category")
     @field(number: 3)
     categoryId: String
-
 }
 
 structure LookupRequest {
@@ -143,7 +142,6 @@ service CatalogRpcService {
 `,
       );
 
-      // 1. Formater via `aspec fmt` puis vérifier l'idempotence avec `aspec fmt --check`
       const fmtWriteProc = Bun.spawn(["bun", CLI_BIN, "fmt"], {
         cwd: tempDir,
         stdout: "pipe",
@@ -160,7 +158,6 @@ service CatalogRpcService {
       const fmtOut = await new Response(fmtCheckProc.stdout).text();
       expect(fmtExit, fmtOut).toBe(0);
 
-      // 2. Exécuter `aspec build` via le binaire compilé
       const buildProc = Bun.spawn(["bun", CLI_BIN, "build"], {
         cwd: tempDir,
         stdout: "pipe",
@@ -174,6 +171,22 @@ service CatalogRpcService {
       expect(await Bun.file(join(tempDir, "build/aspec/openapi.public.json")).exists()).toBe(true);
       expect(await Bun.file(join(tempDir, "build/aspec/openapi.internal.json")).exists()).toBe(true);
       expect(await Bun.file(join(tempDir, "build/aspec/catalog.proto")).exists()).toBe(true);
+
+      const protoContent = await Bun.file(join(tempDir, "build/aspec/catalog.proto")).text();
+      expect(protoContent).toContain("message Product {");
+      expect(protoContent).toContain("message GetProductInput {");
+      expect(protoContent).toContain("message LookupRequest {");
+      expect(protoContent).toContain("message LookupResponse {");
+      expect(protoContent).toContain("service CatalogRpcService {");
+      expect(protoContent).toContain("(buf.validate.field).required = true");
+
+      const pubOpenApi = await Bun.file(join(tempDir, "build/aspec/openapi.public.json")).json();
+      expect(pubOpenApi.paths["/api/v1/catalog/products/{id}"]).toBeDefined();
+      expect(pubOpenApi.components.schemas.Product).toBeDefined();
+
+      const intOpenApi = await Bun.file(join(tempDir, "build/aspec/openapi.internal.json")).json();
+      expect(intOpenApi.paths["/internal/v1/catalog/products/lookup"]).toBeDefined();
+      expect(intOpenApi.components.schemas.LookupRequest).toBeDefined();
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
