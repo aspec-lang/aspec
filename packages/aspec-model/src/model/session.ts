@@ -12,6 +12,7 @@ import { UseValidator } from "../validation/use.validator";
 import { Prelude } from "./prelude";
 import { ShapeFactory } from "./shape-factory";
 import { ShapeResolver } from "./shape-resolver";
+import { withDefaults } from "./default-trait";
 
 export type ShapeListener = (shape: Shape) => void;
 
@@ -261,6 +262,26 @@ export class ModelSession {
           }
           targetShape.setTraits(merged.values());
           updatedShapes.set(targetShape.id.toString(), targetShape);
+        }
+      }
+
+      // 4 bis. Compléter les traits avec les `@default` de leur définition
+      for (const shape of nextShapes.values()) {
+        if (shape.source.file && this.$readonlyFiles.has(shape.source.file)) continue;
+
+        let changed = false;
+        const traits = [...shape.traits.values()].map((trait) => {
+          const node = trait.toNode();
+          const filled = withDefaults(node, nextShapes.get(trait.id.toString()), nextShapes);
+          if (filled === node) return trait;
+
+          changed = true;
+          return this.traitRegistry.instantiate(trait.id, filled, trait.source);
+        });
+
+        if (changed) {
+          shape.setTraits(traits);
+          updatedShapes.set(shape.id.toString(), shape);
         }
       }
     });
