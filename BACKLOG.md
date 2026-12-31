@@ -7,9 +7,9 @@
 
 ## v0.3.0 — Extensions & Génération applicative
 
-- [ ] **OpenAPI (`plugin-http` & `plugin-openapi`)** : Supporter les extensions personnalisées `x-*` (`@httpExtensions`) sur `service`, `operation`, `structure` et `member`, et émettre `x-entity` / `x-lookup` / `x-expandable` + query param `expand` depuis `@aspec-lang/composition-traits`.
-- [ ] **Protobuf (`plugin-rpc` & `aspec-plugin-protobuf`)** : Supporter les options Protobuf arbitraires (`@protoOptions`) et l'option opt-in `googleApiHttp: true` (génération de `option (google.api.http)` depuis `@http`).
-- [ ] **HTTP (`plugin-http` & `plugin-openapi`)** : Ajouter le trait `@filterable` sur les membres d'une structure d'entrée de liste afin de regrouper les champs indexés autorisés dans un objet `{ filter: { ... }, meta: { pageSize, pageToken } }` et rejeter tout filtrage non déclaré.
+- [x] **OpenAPI (`plugin-http` & `plugin-openapi`)** : Supporter les extensions personnalisées `x-*` (`@httpExtensions`) sur `service`, `operation`, `structure` et `member`, et émettre `x-entity` / `x-lookup` / `x-expandable` + query param `expand` depuis `@aspec-lang/composition-traits`.
+- [x] **Protobuf (`plugin-rpc` & `aspec-plugin-protobuf`)** : Supporter les options Protobuf arbitraires (`@protoOptions`) et l'option opt-in `googleApiHttp: true` (génération de `option (google.api.http)` depuis `@http`).
+- [x] **HTTP (`plugin-http` & `plugin-openapi`)** : Ajouter le trait `@filterable` sur les membres d'une structure d'entrée de liste afin de regrouper les champs indexés autorisés dans un objet `{ filter: { ... }, meta: { pageSize, pageToken } }` et rejeter tout filtrage non déclaré.
 - [ ] **`@aspec-lang/typescript-codegen`** : Génération des interfaces TypeScript et d'un client HTTP typé.
 - [ ] **`@aspec-lang/encore-ts-codegen`** : Génération de contrats Encore.ts.
 

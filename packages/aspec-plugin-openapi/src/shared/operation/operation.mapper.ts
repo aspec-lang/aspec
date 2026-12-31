@@ -2,6 +2,9 @@ import { Prelude, RequiredTrait } from "@aspec-lang/aspec-model";
 import type { HttpBodyMode, HttpNamedParameter, HttpOperationBinding } from "@aspec-lang/plugin-http";
 import type { OpenApiSchemaMapper } from "../schema";
 import { mapOperationSecurity } from "../security";
+import { AspecValidationError } from "@aspec-lang/aspec-utils";
+import { applyComposition, applyExtensions, collectExpandAliases } from "../composition";
+import { mapFilterGroups } from "./filter.mapper";
 
 function resolveBodyContentType(body: HttpBodyMode, headers: readonly HttpNamedParameter[]): string {
   if (body.kind === "member") {
@@ -84,16 +87,47 @@ export function mapHttpOperationToOpenApi(
     });
   }
 
-  const requestContent = buildMediaContent(binding.inputBody, schemaMapper, binding.headerParams);
-  const requestBody = requestContent
-    ? {
-        required:
-          binding.inputBody.kind === "member"
-            ? binding.inputBody.member.hasTrait(RequiredTrait)
-            : binding.inputBody.kind === "fields" && binding.inputBody.members.some((m) => m.hasTrait(RequiredTrait)),
-        content: requestContent,
-      }
-    : undefined;
+  const groups = mapFilterGroups(binding, schemaMapper);
+  const bodyless = ["get", "head", "delete"].includes(binding.method);
+
+  if (groups && bodyless) {
+    for (const [name, schema] of Object.entries(groups)) {
+      parameters.push({ name, in: "query", required: "required" in schema, style: "deepObject", explode: true, schema });
+    }
+  }
+
+  const expand = binding.method === "get" ? collectExpandAliases(operation.output?.target) : [];
+  if (expand.length > 0) {
+    if (parameters.some((p) => p.in === "query" && p.name === "expand")) {
+      throw new AspecValidationError(`"${operation.id.toString()}" already has an "expand" query parameter.`, {
+        code: "EXPAND_PARAMETER_CONFLICT",
+        location: operation.source,
+      });
+    }
+    parameters.push({
+      name: "expand",
+      in: "query",
+      required: false,
+      style: "form",
+      explode: false,
+      schema: { type: "array", items: { type: "string", enum: expand } },
+    });
+  }
+
+  let requestContent = buildMediaContent(binding.inputBody, schemaMapper, binding.headerParams);
+  let bodyRequired =
+    binding.inputBody.kind === "member"
+      ? binding.inputBody.member.hasTrait(RequiredTrait)
+      : binding.inputBody.kind === "fields" && binding.inputBody.members.some((m) => m.hasTrait(RequiredTrait));
+
+  if (groups && !bodyless) {
+    const base = schemaMapper.buildObjectFromMembers(binding.inputBody.kind === "fields" ? binding.inputBody.members : []);
+    const properties = { ...(base.properties as Record<string, unknown>), ...groups };
+    requestContent = { "application/json": { schema: { ...base, properties, additionalProperties: false } } };
+    bodyRequired ||= "required" in groups.filter;
+  }
+
+  const requestBody = requestContent ? { required: bodyRequired, content: requestContent } : undefined;
 
   const responseHeaders: Record<string, unknown> = {};
   for (const outH of binding.outputHeaders) {
@@ -151,6 +185,9 @@ export function mapHttpOperationToOpenApi(
   if (security !== undefined) {
     opObj.security = security;
   }
+
+  applyComposition(operation, opObj);
+  applyExtensions(operation, opObj);
 
   return opObj;
 }
