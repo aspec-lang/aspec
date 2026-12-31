@@ -9,6 +9,8 @@ export interface ProtobufCodegenOptions extends Record<string, unknown> {
   readonly output: string;
   readonly service?: string;
   readonly services?: Readonly<Record<string, unknown>>;
+  readonly googleApiHttp?: boolean;
+  readonly imports?: readonly string[];
   readonly goPackage?: string;
   readonly javaPackage?: string;
   readonly javaMultipleFiles?: boolean;
@@ -43,6 +45,8 @@ export class ProtobufCodegen extends Codegen<ProtobufCodegenOptions> {
       type: "object",
       description: "Map of @rpc service names (or ShapeIds) to output .proto file paths",
     },
+    googleApiHttp: { type: "boolean", description: "Emit `option (google.api.http)` from @http" },
+    imports: { type: "array", description: "Extra .proto imports needed by @rpcOptions" },
     goPackage: {
       type: "string",
       description: "Value for `option go_package` in generated .proto files",
@@ -160,7 +164,9 @@ export class ProtobufCodegen extends Codegen<ProtobufCodegenOptions> {
     });
 
     const typeMapper = new ProtobufTypeMapper();
-    const emitter = new ProtobufEmitter(writer, typeMapper, dialect, pkg, context.options.validation ?? "none");
+    
+    for (const path of context.options.imports ?? []) writer.addImport(path, path);
+    const emitter = new ProtobufEmitter(writer, typeMapper, dialect, pkg, context.options.validation ?? "none", context.options.googleApiHttp ?? false);
 
     for (const shape of closure.orderedShapes) {
       if (shape.id.namespace === Prelude.namespace) continue;

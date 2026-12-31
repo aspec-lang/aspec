@@ -1,6 +1,7 @@
-import { MemberShape, ModelSession, Node, ObjectNode, OperationShape, RequiredTrait, Shape, ShapeId, StructureShape, Trait } from "@aspec-lang/aspec-model";
+import { MemberShape, ModelSession, Node, ObjectNode, OperationShape, PaginatedTrait, RequiredTrait, Shape, ShapeId, StructureShape, Trait } from "@aspec-lang/aspec-model";
 import { AspecValidationError, type SourceLocation } from "@aspec-lang/aspec-utils";
-import { HttpBodyTrait, HttpPathTrait } from "./http-bindings.traits";
+import { HttpBodyTrait, HttpHeaderTrait, HttpPathTrait, HttpQueryTrait } from "./http-bindings.traits";
+import { FilterableTrait } from "./http-extras.traits";
 
 export type HttpMethodValue = "get" | "head" | "post" | "put" | "patch" | "delete" | "options";
 
@@ -143,6 +144,8 @@ export class HttpTrait extends Trait {
           }
         }
       }
+
+      this.validateFilters(operation, [...inStruct.members.values()]);
     }
 
     for (const label of pathLabels) {
@@ -177,6 +180,28 @@ export class HttpTrait extends Trait {
             });
           }
         }
+      }
+    }
+  }
+
+  private validateFilters(operation: OperationShape, members: readonly MemberShape[]): void {
+    if (!members.some((m) => m.hasTrait(FilterableTrait))) return;
+
+    const fail = (reason: string, location: SourceLocation): never => {
+      throw new AspecValidationError(`Invalid filters on "${operation.id.toString()}": ${reason}.`, { code: "INVALID_FILTER", location });
+    };
+
+    const paginated = operation.getTrait(PaginatedTrait);
+    if (!paginated) fail("@filterable requires @paginated on the operation", this.source);
+
+    for (const member of members) {
+      const isPage = member.memberName === paginated?.inputToken || member.memberName === paginated?.pageSize;
+      const bound = [HttpPathTrait, HttpQueryTrait, HttpHeaderTrait, HttpBodyTrait].some((t) => member.hasTrait(t));
+
+      if (isPage && (bound || member.hasTrait(FilterableTrait))) fail(`pagination member "${member.memberName}" cannot have another binding`, member.source);
+      if (member.hasTrait(HttpBodyTrait)) fail("@httpBody cannot be used with @filterable", member.source);
+      if (!isPage && !member.hasTrait(FilterableTrait) && ["filter", "meta"].includes(member.memberName)) {
+        fail(`"${member.memberName}" is a reserved member name`, member.source);
       }
     }
   }
