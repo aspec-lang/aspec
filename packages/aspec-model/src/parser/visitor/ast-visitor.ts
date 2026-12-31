@@ -183,7 +183,12 @@ export class AspecAstVisitor extends BaseAspecVisitor {
     }
     const shapeIdNode = ctx.shapeId![0] as CstNode;
     const rawId = this.visit(shapeIdNode) as string;
-    return new StringNode(rawId, this.shapeIdLocation(shapeIdNode));
+    const location = this.shapeIdLocation(shapeIdNode);
+    
+    // The lexer reads `true`, `false` and `null` as identifiers.
+    if (rawId === "true" || rawId === "false") return new BooleanNode(rawId === "true", location);
+    if (rawId === "null") return new NullNode(location);
+    return new StringNode(rawId, location);
   }
 
   public arrayNode(ctx: CstChildren): ArrayNode {

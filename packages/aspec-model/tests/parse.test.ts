@@ -151,4 +151,22 @@ describe("AspecParser", () => {
     ]);
     expect(ast.applies[0]?.rawTarget).toBe("DocumentWrapper$metadata");
   });
+
+  test("reads bare true, false and null as literals", () => {
+    const ast = parseAspec(
+      `
+    namespace app
+    @a(true)
+    @b(false)
+    @c(null)
+    @d(value: true)
+    @e("true")
+    structure S {}
+  `,
+      "literals.aspec",
+    );
+
+    const values = ast.shapes[0]!.traits.map((t) => t.value.toJson());
+    expect(values).toEqual([true, false, null, { value: true }, "true"]);
+  });
 });
