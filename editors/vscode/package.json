@@ -2,7 +2,7 @@
   "name": "aspec-vscode",
   "displayName": "Aspec Language",
   "description": "Support du langage Aspec (coloration syntaxique et serveur LSP)",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "publisher": "vanetec",
   "main": "./dist/extension.js",
   "icon": "icons/icon.png",

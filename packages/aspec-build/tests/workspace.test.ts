@@ -123,4 +123,25 @@ describe("AspecWorkspace & Build Core", () => {
       await rm(tempDir, { recursive: true, force: true });
     }
   });
+
+  test("drops shapes of deleted source files between builds", async () => {
+    const tempDir = await mkdtemp(join(tmpdir(), "aspec-build-test-"));
+
+    try {
+      const file = join(tempDir, "models/a.aspec");
+      await Bun.write(file, "namespace app\nstructure A {}\n");
+      const workspace = await AspecWorkspace.create({
+        rootDir: tempDir,
+        config: { edition: "2026", sources: ["models"], dependencies: [], plugins: {} },
+      });
+
+      await workspace.build({ throwOnError: true });
+      await rm(file);
+      await workspace.build({ throwOnError: true });
+
+      expect(workspace.session.getShape("app#A")).toBeUndefined();
+    } finally {
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  });
 });

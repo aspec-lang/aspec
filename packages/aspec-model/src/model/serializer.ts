@@ -45,7 +45,7 @@ function serializeShape(shape: Shape): SerializedShape {
         entryTraits[t.id.toString()] = t.toNode().toJson();
       }
       members[entry.name] = {
-        target: "aspec.api#Unit",
+        target: Prelude.id("Unit").toString(),
         traits: entryTraits,
       };
     }

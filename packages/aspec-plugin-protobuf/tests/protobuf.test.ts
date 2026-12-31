@@ -59,7 +59,7 @@ service CatalogRpcService {
 }
 `;
 
-describe("@aspec-lang/protobuf-codegen", () => {
+describe("@aspec-lang/aspec-plugin-protobuf", () => {
   test("generates a valid proto3 file with messages, enums, reserved fields, and Well-Known Types", async () => {
     const workspace = await AspecWorkspace.create({
       rootDir: process.cwd(),
