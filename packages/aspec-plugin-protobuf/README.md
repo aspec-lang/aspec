@@ -1,11 +1,11 @@
-# @aspec-lang/protobuf-codegen
+# @aspec-lang/aspec-plugin-protobuf
 
 Official **Protocol Buffers (`proto3`)** generator (`aspec-protobuf`) for **Aspec** services marked with `@rpc`.
 
 ## Installation
 
 ```bash
-bun add -d @aspec-lang/plugin-rpc @aspec-lang/protobuf-codegen
+bun add -d @aspec-lang/plugin-rpc @aspec-lang/aspec-plugin-protobuf
 ```
 
 ## Configuration (`aspec.build.yaml`)
@@ -16,7 +16,7 @@ sources:
   - models
 dependencies:
   - "@aspec-lang/plugin-rpc"
-  - "@aspec-lang/protobuf-codegen"
+  - "@aspec-lang/aspec-plugin-protobuf"
 plugins:
   aspec-protobuf:
     output: "service.proto"
