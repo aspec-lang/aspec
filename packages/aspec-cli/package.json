@@ -1,6 +1,6 @@
 {
   "name": "@aspec-lang/aspec-cli",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "type": "module",
   "repository": {
     "type": "git",

@@ -1,5 +1,6 @@
 import { LengthTrait, PatternTrait, Prelude, RangeTrait, UniqueItemsTrait, type Shape } from "@aspec-lang/aspec-model";
 import type { OpenApiDialect } from "../../dialect";
+import { applyComposition, applyExtensions } from "../composition";
 
 const STRING_FORMAT_MAP: Record<string, string> = {
   uuid: "uuid",
@@ -32,6 +33,9 @@ export function applyShapeAnnotations(shape: Shape, target: Record<string, unkno
 
   const media = shape.getTrait(Prelude.id("mediaType"))?.toNode();
   if (media?.isStringNode()) target.contentMediaType = media.value;
+
+  applyComposition(shape, target);
+  applyExtensions(shape, target);
 }
 
 export function applyShapeConstraints(shape: Shape, target: Record<string, unknown>, dialect: OpenApiDialect): void {

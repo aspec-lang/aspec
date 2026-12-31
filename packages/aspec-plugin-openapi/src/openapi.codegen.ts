@@ -3,6 +3,7 @@ import { Prelude, StructureShape, type ServiceShape } from "@aspec-lang/aspec-mo
 import { HttpBindingResolver } from "@aspec-lang/plugin-http";
 import { resolveOpenApiDialect, type OpenApiDialect, type OpenApiVersion } from "./dialect";
 import { mapHttpOperationToOpenApi, mapServiceSecurity, OpenApiSchemaMapper } from "./shared";
+import { applyExtensions } from "./shared/composition";
 
 export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly version: OpenApiVersion;
@@ -13,7 +14,14 @@ export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly serverUrl?: string;
 }
 
-const HTTP_BINDING_TRAITS = ["aspec.http#httpPath", "aspec.http#httpQuery", "aspec.http#httpHeader", "aspec.http#httpBody", "aspec.http#httpStatus"];
+const HTTP_BINDING_TRAITS = [
+  "aspec.http#httpPath",
+  "aspec.http#httpQuery",
+  "aspec.http#httpHeader",
+  "aspec.http#httpBody",
+  "aspec.http#httpStatus",
+  "aspec.http#filterable",
+];
 
 function isHttpBindingEnvelope(shape: StructureShape): boolean {
   if (shape.members.size === 0) return false;
@@ -120,10 +128,12 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
   ): Record<string, unknown> {
     const schemaMapper = new OpenApiSchemaMapper(dialect);
     const paths: Record<string, Record<string, unknown>> = {};
+    const extensions: Record<string, unknown> = {};
     const allSecuritySchemes: Record<string, Record<string, unknown>> = {};
     let globalSecurity: readonly Record<string, string[]>[] = [];
 
     for (const service of services) {
+      applyExtensions(service, extensions);
       const closure = ServiceClosure.fromService(service, context.session);
 
       for (const s of [...closure.enums, ...closure.structures, ...closure.unions, ...closure.lists, ...closure.maps]) {
@@ -165,6 +175,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
         schemas: Object.fromEntries(schemaMapper.schemas),
         ...(Object.keys(allSecuritySchemes).length > 0 ? { securitySchemes: allSecuritySchemes } : {}),
       },
+      ...extensions,
     };
   }
 }

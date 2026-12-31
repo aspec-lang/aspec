@@ -14,10 +14,16 @@ $edition: "2026";
 
 namespace aspec.rpc
 
-
 // Exposes a service or an operation over RPC.
 @trait(selector: ":is(service, operation)")
 structure rpc {
     // Remote name. Defaults to the shape name.
     name: String
+}
+
+// Raw RPC (Ex: Protobuf) options. Write an enum constant as "enum:NAME".
+@trait(selector: ":is(service, operation, structure, union, enum, structure > member, union > member, enum > member)")
+map rpcOptions {
+    key: String
+    value: Document
 }
