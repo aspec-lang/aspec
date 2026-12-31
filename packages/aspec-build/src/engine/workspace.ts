@@ -27,6 +27,8 @@ export class AspecWorkspace {
   public readonly session: ModelSession;
   public readonly validator: ModelValidator;
 
+  private $sourceFiles: readonly string[] = [];
+
   private readonly $plugins: AspecPlugin[] = [];
   private readonly $codegens = new Map<string, CodegenConstructor>();
   private readonly $artifacts = new Map<string, string | Uint8Array>();
@@ -118,6 +120,11 @@ export class AspecWorkspace {
   public async build(options: { throwOnError?: boolean } = {}): Promise<BuildResult> {
     this.$artifacts.clear();
     const files = await this.collectSourceFiles();
+
+    for (const previous of this.$sourceFiles) {
+      if (!files.includes(previous)) this.session.removeFile(previous);
+    }
+    this.$sourceFiles = files;
 
     for (const filePath of files) {
       const content = await Bun.file(filePath).text();
