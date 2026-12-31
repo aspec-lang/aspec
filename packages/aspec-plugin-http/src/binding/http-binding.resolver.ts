@@ -1,6 +1,7 @@
-import { OperationShape, ServiceShape, StructureShape, type MemberShape } from "@aspec-lang/aspec-model";
+import { OperationShape, PaginatedTrait, ServiceShape, StructureShape, type MemberShape } from "@aspec-lang/aspec-model";
 import {
   BasePathTrait,
+  FilterableTrait,
   HttpBodyTrait,
   HttpErrorTrait,
   HttpHeaderTrait,
@@ -43,6 +44,8 @@ export interface HttpOperationBinding {
   readonly outputBody: HttpBodyMode;
   readonly outputStatusMember?: MemberShape;
   readonly errors: readonly HttpErrorBinding[];
+  readonly filterParams: readonly HttpNamedParameter[];
+  readonly pageParams: readonly HttpNamedParameter[];
 }
 
 const BODYLESS_METHODS = new Set<HttpMethodValue>(["get", "head", "delete"]);
@@ -105,13 +108,31 @@ export class HttpBindingResolver {
     const queryParams: HttpNamedParameter[] = [];
     const headerParams: HttpNamedParameter[] = [];
     const unannotatedInputMembers: MemberShape[] = [];
+    const filterParams: HttpNamedParameter[] = [];
+    const pageParams: HttpNamedParameter[] = [];
+    const paginated = operation.getTrait(PaginatedTrait);
     let explicitInputBody: MemberShape | undefined;
 
     const inputShape = operation.input?.target;
     if (inputShape?.type === "structure") {
       const inStruct = inputShape as StructureShape;
+      const hasFilters = [...inStruct.members.values()].some((m) => m.hasTrait(FilterableTrait));
       for (const member of inStruct.members.values()) {
+        if (member.hasTrait(FilterableTrait)) {
+          filterParams.push({ member, wireName: member.memberName });
+          continue;
+        }
+        if (hasFilters && member.memberName === paginated?.inputToken) {
+          pageParams.push({ member, wireName: "pageToken" });
+          continue;
+        }
+        if (hasFilters && member.memberName === paginated?.pageSize) {
+          pageParams.push({ member, wireName: "pageSize" });
+          continue;
+        }
+
         const pathTrait = member.getTrait(HttpPathTrait);
+
         if (pathTrait) {
           pathParams.push({ member, wireName: pathTrait.name ?? member.memberName });
           continue;
@@ -147,7 +168,8 @@ export class HttpBindingResolver {
         !(inputShape as StructureShape).isInline &&
         pathParams.length === 0 &&
         queryParams.length === 0 &&
-        headerParams.length === 0
+        headerParams.length === 0 &&
+        filterParams.length === 0
       ) {
         inputBody = { kind: "structure", structure: inputShape as StructureShape };
       } else {
@@ -214,6 +236,8 @@ export class HttpBindingResolver {
       outputBody,
       outputStatusMember,
       errors: Object.freeze(errors),
+      filterParams: Object.freeze(filterParams),
+      pageParams: Object.freeze(pageParams),
     };
   }
 

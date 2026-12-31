@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
@@ -21,6 +21,9 @@ jobs:
         uses: ./.github/actions/setup-aspec
         with:
           install-vscode: "true"
+
+      - name: Check versions
+        run: bun run version:check
 
       - name: Typecheck all packages
         run: bun run typecheck

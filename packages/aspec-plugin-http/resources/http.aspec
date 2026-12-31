@@ -12,7 +12,6 @@ $edition: "2026"
 
 namespace aspec.http
 
-
 // =============================================================================
 // Service
 // =============================================================================
@@ -47,7 +46,6 @@ enum ApiKeyLocation {
     COOKIE = "cookie"
 }
 
-
 // =============================================================================
 // Operation
 // =============================================================================
@@ -76,7 +74,6 @@ enum HttpMethod {
     OPTIONS = "options"
 }
 
-
 // =============================================================================
 // Errors
 // =============================================================================
@@ -84,7 +81,6 @@ enum HttpMethod {
 // Overrides the status derived from `@error(category)`.
 @trait(selector: "structure")
 integer httpError
-
 
 // =============================================================================
 // Members
@@ -116,3 +112,14 @@ structure httpBody {}
 // The member receives the response status.
 @trait(selector: "structure > member", conflicts: [httpPath, httpQuery, httpHeader, httpBody])
 structure httpStatus {}
+
+// Extensions copied as is into OpenAPI. Keys must start with "x-".
+@trait(selector: ":is(service, operation, structure, structure > member)")
+map httpExtensions {
+    key: String
+    value: Document
+}
+
+// Field a list operation can be filtered on. Requires @paginated.
+@trait(selector: "structure > member", conflicts: [httpPath, httpQuery, httpHeader, httpBody])
+structure filterable {}

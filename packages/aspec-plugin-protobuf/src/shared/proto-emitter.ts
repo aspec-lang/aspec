@@ -15,6 +15,9 @@ import { AspecValidationError } from "@aspec-lang/aspec-utils";
 import type { ProtobufDialect } from "../dialect";
 import { ProtovalidateMapper } from "./protovalidate.mapper";
 import type { ProtobufTypeMapper } from "./type-mapper";
+import { BasePathTrait } from "@aspec-lang/plugin-http";
+import { googleApiHttpOption } from "./google-api-http";
+import { protoOptions } from "./proto-options";
 
 export type ProtobufValidationMode = "none" | "protovalidate";
 
@@ -25,6 +28,7 @@ export class ProtobufEmitter {
     private readonly dialect: ProtobufDialect,
     private readonly currentPackage: string,
     private readonly validationMode: ProtobufValidationMode = "none",
+    private readonly googleApiHttp = false,
   ) {}
 
   public writeDocComment(shape: Shape): void {
@@ -33,6 +37,10 @@ export class ProtobufEmitter {
     for (const line of docNode.value.split(/\r?\n/)) {
       this.writer.writeLine(line.trim().length > 0 ? `// ${line}` : "//");
     }
+  }
+
+  private writeOptions(shape: Shape): void {
+    for (const option of protoOptions(shape.traits.values())) this.writer.writeLine(`option ${option};`);
   }
 
   private requireFieldNumber(member: MemberShape, containerName: string): { number: number; wireName: string } {
@@ -71,6 +79,8 @@ export class ProtobufEmitter {
     if (this.validationMode === "protovalidate") {
       opts.push(...ProtovalidateMapper.buildFieldOptions(member, this.writer));
     }
+
+    opts.push(...protoOptions(member.traits.values()));
     return opts.length > 0 ? ` [${opts.join(", ")}]` : "";
   }
 
@@ -83,10 +93,12 @@ export class ProtobufEmitter {
     for (const optLine of this.dialect.renderEnumOptions(shape)) {
       this.writer.writeLine(optLine);
     }
+    this.writeOptions(shape);
     this.writeReserved(shape);
 
     const prefix = NamingConvention.toScreamingSnakeCase(shape.id.name);
-    const entriesWithNumbers: { name: string; number: number; deprecated: boolean }[] = [];
+    // const entriesWithNumbers: { name: string; number: number; deprecated: boolean }[] = [];
+    const entriesWithNumbers: { name: string; number: number; options: string[] }[] = [];
 
     for (const entry of shape.entries.values()) {
       const fieldTrait = entry.traits.find((t) => t.id.toString() === FieldTrait.id.toString()) as FieldTrait | undefined;
@@ -98,11 +110,9 @@ export class ProtobufEmitter {
       }
       const rawName = fieldTrait.name ?? NamingConvention.toScreamingSnakeCase(entry.name);
       const prefixedName = rawName.startsWith(`${prefix}_`) ? rawName : `${prefix}_${rawName}`;
-      entriesWithNumbers.push({
-        name: prefixedName,
-        number: fieldTrait.number,
-        deprecated: entry.traits.some((t) => t.id.toString() === Prelude.id("deprecated").toString()),
-      });
+      const options = protoOptions(entry.traits);
+      if (entry.traits.some((t) => t.id.toString() === Prelude.id("deprecated").toString())) options.unshift("deprecated = true");
+      entriesWithNumbers.push({ name: prefixedName, number: fieldTrait.number, options });
     }
 
     entriesWithNumbers.sort((a, b) => a.number - b.number);
@@ -111,8 +121,8 @@ export class ProtobufEmitter {
     }
 
     for (const entry of entriesWithNumbers) {
-      const opt = entry.deprecated ? " [deprecated = true]" : "";
-      this.writer.writeLine(`${entry.name} = ${entry.number}${opt};`);
+      const suffix = entry.options.length ? ` [${entry.options.join(", ")}]` : "";
+      this.writer.writeLine(`${entry.name} = ${entry.number}${suffix};`);
     }
 
     this.writer.closeBlock();
@@ -125,6 +135,7 @@ export class ProtobufEmitter {
     if (shape.hasTrait(Prelude.id("deprecated"))) {
       this.writer.writeLine("option deprecated = true;");
     }
+    this.writeOptions(shape);
     this.writeReserved(shape);
 
     const fields = [...shape.members.values()].map((member) => ({
@@ -154,6 +165,7 @@ export class ProtobufEmitter {
     if (shape.hasTrait(Prelude.id("deprecated"))) {
       this.writer.writeLine("option deprecated = true;");
     }
+    this.writeOptions(shape);
     this.writeReserved(shape);
 
     const oneofName = NamingConvention.toSnakeCase(shape.id.name);
@@ -168,8 +180,10 @@ export class ProtobufEmitter {
     for (const { member, number, wireName } of branches) {
       this.writeDocComment(member);
       const protoType = this.typeMapper.resolveType(member.target.target, this.writer, this.currentPackage);
-      const opt = member.hasTrait(Prelude.id("deprecated")) ? " [deprecated = true]" : "";
-      this.writer.writeLine(`${protoType} ${wireName} = ${number}${opt};`);
+      const options = protoOptions(member.traits.values());
+      if (member.hasTrait(Prelude.id("deprecated"))) options.unshift("deprecated = true");
+      const suffix = options.length ? ` [${options.join(", ")}]` : "";
+      this.writer.writeLine(`${protoType} ${wireName} = ${number}${suffix};`);
     }
 
     this.writer.closeBlock();
@@ -183,6 +197,8 @@ export class ProtobufEmitter {
     if (service.hasTrait(Prelude.id("deprecated"))) {
       this.writer.writeLine("option deprecated = true;");
     }
+
+    this.writeOptions(service);
 
     for (const opRef of service.operations) {
       const op = opRef.target;
@@ -203,12 +219,24 @@ export class ProtobufEmitter {
       const clientStream = this.hasStreamingMember(inputShape) ? "stream " : "";
       const serverStream = this.hasStreamingMember(outputShape) ? "stream " : "";
 
-      if (operation.hasTrait(Prelude.id("deprecated"))) {
-        this.writer.openBlock(`rpc ${rpcName} (${clientStream}${inputType}) returns (${serverStream}${outputType})`);
-        this.writer.writeLine("option deprecated = true;");
-        this.writer.closeBlock();
+      const options = protoOptions(operation.traits.values());
+      if (operation.hasTrait(Prelude.id("deprecated"))) options.unshift("deprecated = true");
+
+      if (this.googleApiHttp) {
+        const http = googleApiHttpOption(operation, service.getTrait(BasePathTrait)?.path ?? "");
+        if (http) {
+          options.push(http);
+          this.writer.addImport("google/api/annotations.proto", "google.api.http");
+        }
+      }
+
+      const signature = `rpc ${rpcName} (${clientStream}${inputType}) returns (${serverStream}${outputType})`;
+      if (options.length === 0) {
+        this.writer.writeLine(`${signature};`);
       } else {
-        this.writer.writeLine(`rpc ${rpcName} (${clientStream}${inputType}) returns (${serverStream}${outputType});`);
+        this.writer.openBlock(signature);
+        for (const option of options) this.writer.writeLine(`option ${option};`);
+        this.writer.closeBlock();
       }
     }
 
