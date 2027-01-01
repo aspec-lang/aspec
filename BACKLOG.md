@@ -15,6 +15,6 @@
 
 ## v0.4.0 — GraphQL & Gouvernance
 
-- [ ] **`@aspec-lang/graphql-codegen`** : Génération de schéma GraphQL SDL (`dialect: "sdl" | "federation" | "grafbase"`) depuis `prelude` + `composition-traits` (`@key`, `@lookup`, `extend type`).
+- [x] **`@aspec-lang/graphql-codegen`** : Génération de schéma GraphQL SDL (`dialect: "sdl" | "federation" | "grafbase"`) depuis `prelude` + `composition-traits` (`@key`, `@lookup`, `extend type`).
 - [ ] **CLI (`aspec-cli`)** : Commande `aspec breaking` (détection de breaking changes entre deux versions d'un modèle : champs supprimés sans `@reserved`, changement de type, suppression d'enum).
 - [ ] **LSP (`aspec-lsp`)** : Rename symbol (`F2`) et Find All References.
