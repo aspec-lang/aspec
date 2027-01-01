@@ -1,5 +1,5 @@
-import { TextDocument } from "vscode-languageserver-textdocument";
 import { formatAspec } from "@aspec-lang/aspec-model";
+import { TextDocument } from "vscode-languageserver-textdocument";
 import {
   createConnection,
   MarkupKind,
@@ -49,7 +49,7 @@ export class AspecLanguageServer {
     });
 
     this.connection.onInitialized(async () => {
-      await this.workspace.initialize(this.documents.all());
+      await this.workspace.initialize(() => this.documents.all());
     });
 
     this.connection.onDidChangeWatchedFiles(async (params) => {

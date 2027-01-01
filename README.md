@@ -131,6 +131,7 @@ You get `aspec.model.json`, `openapi.json` and `catalog.proto` in `build/aspec/`
 | `@aspec-lang/aspec-plugin-protobuf` | Protobuf generator               |
 | `@aspec-lang/composition-traits`    | Cross-domain composition traits  |
 | `@aspec-lang/graphql-codegen`       | Graphql Generator                |
+| `@aspec-lang/thrift-codegen`        | Thrift Generator                 |
 
 ## VS Code Extension
 

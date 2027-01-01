@@ -106,6 +106,7 @@ export class ServiceClosure {
         for (const opRef of (shape as ServiceShape).operations) {
           visit(opRef.target);
         }
+        for (const ref of (shape as ServiceShape).events) visit(ref.target);
       } else if (shape.type === "operation") {
         const op = shape as OperationShape;
         visit(op.input?.target);

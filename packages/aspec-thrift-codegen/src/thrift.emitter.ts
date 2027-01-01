@@ -1,14 +1,22 @@
-import { CodeWriter, modelComments, NamingConvention, ServiceClosure } from "@aspec-lang/aspec-codegen";
 import {
-    EnumShape,
-    type MemberShape,
-    type ModelSession,
-    type OperationShape,
-    type ServiceShape,
-    type Shape,
-    type StructureShape,
-    type Trait,
-    type UnionShape,
+  CLOUD_EVENT_ATTRIBUTES,
+  CodeWriter,
+  modelComments,
+  NamingConvention,
+  ServiceClosure,
+  serviceEvents,
+  type ServiceEvent,
+} from "@aspec-lang/aspec-codegen";
+import {
+  EnumShape,
+  type MemberShape,
+  type ModelSession,
+  type OperationShape,
+  type ServiceShape,
+  type Shape,
+  type StructureShape,
+  type Trait,
+  type UnionShape,
 } from "@aspec-lang/aspec-model";
 import { fail, safeName, thriftType } from "./thrift.types";
 
@@ -38,6 +46,12 @@ export class ThriftEmitter {
       if (shape.type === "enum") this.enum(shape as EnumShape);
       if (shape.type === "structure") this.struct(shape as StructureShape);
       if (shape.type === "union") this.struct(shape as UnionShape);
+    }
+
+    for (const event of serviceEvents(service)) {
+      if (!event.envelopeName) continue;
+      if (names.has(event.envelopeName)) fail(`Two shapes are named "${event.envelopeName}".`, event.shape);
+      this.cloudEvent(event);
     }
 
     this.service(service);
@@ -142,5 +156,16 @@ export class ThriftEmitter {
       this.writer.writeLine(`${result} ${name}(${args})${errors.length ? ` throws (${errors.join(", ")})` : ""}`);
     }
     this.writer.closeBlock();
+  }
+
+  private cloudEvent(event: ServiceEvent): void {
+    this.writer.writeLine(`// CloudEvents 1.0 envelope, type "${event.type}".`);
+    this.writer.openBlock(`struct ${event.envelopeName}`);
+    CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => {
+      this.writer.writeLine(`${index + 1}: ${required ? "required" : "optional"} string ${name}`);
+    });
+    this.writer.writeLine(`${CLOUD_EVENT_ATTRIBUTES.length + 1}: required ${thriftType(event.shape, event.shape)} data`);
+    this.writer.closeBlock();
+    this.writer.writeLine();
   }
 }

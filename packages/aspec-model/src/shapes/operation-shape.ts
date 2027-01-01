@@ -1,6 +1,7 @@
 import { AspecValidationError, type SourceLocation } from "@aspec-lang/aspec-utils";
 import type { Trait } from "../traits";
 import { ShapeVisibility } from "../validation/visibility";
+import { duplicateRefs } from "./duplicate-refs";
 import type { ShapeId } from "./id";
 import type { ShapeRef } from "./ref";
 import { Shape } from "./shape";
@@ -45,10 +46,10 @@ export class OperationShape extends Shape {
       }
       if (!ShapeVisibility.canReference(target, this.id.namespace)) {
         errors.push(
-          new AspecValidationError(
-            `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
-            { code: "PRIVATE_SHAPE_ACCESS", location: ref.source },
-          ),
+          new AspecValidationError(`Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`, {
+            code: "PRIVATE_SHAPE_ACCESS",
+            location: ref.source,
+          }),
         );
       }
       if (!(target instanceof StructureShape)) {
@@ -77,22 +78,23 @@ export class OperationShape extends Shape {
       }
       if (!ShapeVisibility.canReference(target, this.id.namespace)) {
         errors.push(
-          new AspecValidationError(
-            `Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`,
-            { code: "PRIVATE_SHAPE_ACCESS", location: errRef.source },
-          ),
+          new AspecValidationError(`Private shape "${target.id.toString()}" (@private) cannot be referenced from namespace "${this.id.namespace}".`, {
+            code: "PRIVATE_SHAPE_ACCESS",
+            location: errRef.source,
+          }),
         );
       }
       if (!(target instanceof StructureShape) || !target.hasTrait("aspec.prelude#error")) {
         errors.push(
-          new AspecValidationError(
-            `Shape "${target.id.toString()}" in "errors" of "${this.id.toString()}" must be a structure marked with "@error".`,
-            { code: "INVALID_OPERATION_ERROR_TARGET", location: errRef.source },
-          ),
+          new AspecValidationError(`Shape "${target.id.toString()}" in "errors" of "${this.id.toString()}" must be a structure marked with "@error".`, {
+            code: "INVALID_OPERATION_ERROR_TARGET",
+            location: errRef.source,
+          }),
         );
       }
     }
 
+    errors.push(...duplicateRefs(this.errors, "errors", this.id));
     return errors;
   }
 }

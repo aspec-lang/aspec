@@ -1,6 +1,7 @@
 import { EnumShape, ListShape, MapShape, Prelude, RequiredTrait, StructureShape, UnionShape, type MemberShape, type Shape } from "@aspec-lang/aspec-model";
 import type { OpenApiDialect } from "../../dialect";
 import { applyShapeAnnotations, applyShapeConstraints } from "./constraint.applier";
+import { AspecValidationError } from "@aspec-lang/aspec-utils";
 
 const NAMED_PRELUDE_TYPES = new Set(["Decimal", "Uuid", "Email", "Uri", "Date", "Duration", "Unit", "StringList", "StringMap"]);
 
@@ -143,5 +144,18 @@ export class OpenApiSchemaMapper {
     applyShapeAnnotations(shape, schema);
     applyShapeConstraints(shape, schema, this.$dialect);
     return schema;
+  }
+
+  /** Adds a schema that has no shape of its own. */
+  public addSchema(name: string, schema: Record<string, unknown>): Record<string, unknown> {
+    const key = `generated:${name}`;
+    if (!this.$schemaNames.has(key)) {
+      if (this.$schemas.has(name)) {
+        throw new AspecValidationError(`Schema name "${name}" is already used.`, { code: "DUPLICATE_SCHEMA_NAME" });
+      }
+      this.$schemaNames.set(key, name);
+      this.$schemas.set(name, schema);
+    }
+    return { $ref: `#/components/schemas/${name}` };
   }
 }

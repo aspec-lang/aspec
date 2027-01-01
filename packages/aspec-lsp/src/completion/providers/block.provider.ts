@@ -51,6 +51,7 @@ export function completeService(request: CompletionRequest, frame: Frame): Compl
   if (frame.phase === "value") {
     if (frame.key === "version") return [field(request, '"version"', '"${1:2026-01-01}"', "version de l'API", true, false)];
     if (frame.key === "operations") return [field(request, "[ ]", "[$0]", "operations", true)];
+    if (frame.key === "events") return [field(request, "[ ]", "[$0]", "events", true)];
     return [];
   }
   if (frame.phase === "colon" || !startsEntry(request)) return [];
@@ -58,6 +59,7 @@ export function completeService(request: CompletionRequest, frame: Frame): Compl
   const items: CompletionItem[] = [];
   if (!frame.keys.has("version")) items.push(field(request, "version", 'version: "${1:2026-01-01}"', "version de l'API", true, false));
   if (!frame.keys.has("operations")) items.push(field(request, "operations", "operations: [$0]", "exposed operations", true));
+  if (!frame.keys.has("events")) items.push(field(request, "events", "events: [$0]", "published events", true));
   return items;
 }
 
@@ -71,6 +73,9 @@ export function completeArray(request: CompletionRequest, array: Frame, parent: 
       .candidates(isStructure)
       .filter((s) => !array.keys.has(s.name) && !array.keys.has(s.id))
       .map((s) => request.shapeItem(s, { rank: s.traits.has(ERROR_ID) ? "0" : "1" }));
+  }
+  if (parent?.kind === "service" && parent.key === "events") {
+    return refs(request, (s) => s.traits.has("aspec.prelude#event"), array.keys);
   }
   return [];
 }

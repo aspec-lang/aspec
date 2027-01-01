@@ -21,6 +21,11 @@ export interface ParsedMember {
   readonly targetSource?: SourceLocation;
 }
 
+export interface ParsedProperty {
+  readonly name: string;
+  readonly source: SourceLocation;
+}
+
 export interface ParsedEnumMember {
   readonly name: string;
   readonly value?: string;
@@ -63,6 +68,7 @@ export type ParsedShape =
       readonly body: ObjectNode;
       readonly traits: readonly ParsedTrait[];
       readonly source: SourceLocation;
+      properties: readonly ParsedProperty[];
     }
   | {
       readonly kind: "operation";
@@ -72,6 +78,7 @@ export type ParsedShape =
       readonly inlineOutput?: ParsedInlineStructure;
       readonly traits: readonly ParsedTrait[];
       readonly source: SourceLocation;
+      properties: readonly ParsedProperty[];
     };
 
 export interface ParsedApply {

@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
 import { ModelSession, parseAspec } from "@aspec-lang/aspec-model";
+import { describe, expect, test } from "bun:test";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import { provideCompletions } from "../src/completion";
 
@@ -93,21 +93,25 @@ describe("cibles", () => {
     expect(names).not.toContain("required");
     expect(items.find((i) => i.label === "User")!.additionalTextEdits![0]!.newText).toBe("\nuse lib#User");
   });
+
   test("map key: string or enum", () => {
     const names = labels(`${NS}map M {\n  key: |\n}`);
     expect(names).toContain("String");
     expect(names).toContain("Mode");
     expect(names).not.toContain("User");
   });
+
   test("qualified ShapeId", () => {
     const user = complete(`${NS}structure A {\n  o: lib#U|\n}`).find((i) => i.label === "lib#User")!;
     expect(user.additionalTextEdits).toBeUndefined();
   });
+
   test("input, errors, operations", () => {
     expect(labels(`${NS}operation O {\n  input: |\n}`)).not.toContain("String");
     expect(labels(`${NS}operation O {\n  errors: [|]\n}`)).toContain("User");
     expect(labels(`${NS}service S {\n  operations: [|]\n}`)).toEqual(["GetUser"]);
   });
+
   test("structure inline", () => {
     expect(labels(`${NS}operation O {\n  input := {\n    id: |\n  }\n}`)).toContain("String");
   });
@@ -118,12 +122,28 @@ describe("racine et blocs", () => {
     expect(labels("|")).toEqual(["namespace", "metadata"]);
     expect(labels(`${NS}|`)).toContain("structure");
   });
+
   test("remaining keys", () => {
     expect(labels(`${NS}operation O {\n  errors: []\n  |\n}`)).toEqual(["input", "input :=", "output", "output :="]);
     expect(labels(`${NS}list L {\n  |\n}`)).toEqual(["member"]);
   });
+
   test("use", () => {
     expect(labels(`namespace app\nuse |`)).toContain("lib#User");
     expect(labels(`namespace app\nuse |`)).not.toContain("lib#hidden");
+  });
+
+  test("suggests the values of a private enum used by a trait", () => {
+    const session = new ModelSession();
+    session.upsertFile(
+      "/web.aspec",
+      parseAspec('namespace web\n@aspec.prelude#private\nenum Method { GET = "get" }\n@trait structure route { method: Method }', "/web.aspec"),
+    );
+
+    const source = "namespace app\nuse web#route\n@route(method: |)\noperation O {}";
+    const doc = TextDocument.create("file:///app.aspec", "aspec", 1, source.replace("|", ""));
+    const items = provideCompletions(doc, "/app.aspec", doc.positionAt(source.indexOf("|")), session);
+
+    expect(items.map((i) => i.label)).toEqual(['"get"']);
   });
 });

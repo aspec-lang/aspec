@@ -9,6 +9,7 @@ import type {
   ParsedMember,
   ParsedMetadata,
   ParsedModelFile,
+  ParsedProperty,
   ParsedShape,
   ParsedShapeBody,
   ParsedTrait,
@@ -184,7 +185,7 @@ export class AspecAstVisitor extends BaseAspecVisitor {
     const shapeIdNode = ctx.shapeId![0] as CstNode;
     const rawId = this.visit(shapeIdNode) as string;
     const location = this.shapeIdLocation(shapeIdNode);
-    
+
     // The lexer reads `true`, `false` and `null` as identifiers.
     if (rawId === "true" || rawId === "false") return new BooleanNode(rawId === "true", location);
     if (rawId === "null") return new NullNode(location);
@@ -297,12 +298,15 @@ export class AspecAstVisitor extends BaseAspecVisitor {
   public unionShape(ctx: CstChildren) {
     return this.visitMemberContainer("union", ctx);
   }
+
   public listShape(ctx: CstChildren) {
     return this.visitMemberContainer("list", ctx);
   }
+
   public mapShape(ctx: CstChildren) {
     return this.visitMemberContainer("map", ctx);
   }
+
   public enumMember(ctx: CstChildren): ParsedEnumMember {
     const nameNode = ctx.identifierName![0] as CstNode;
     const nameTok = firstTokenOf(nameNode);
@@ -316,6 +320,7 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       source: tokenLocation(nameTok, this.file),
     };
   }
+
   public enumShape(ctx: CstChildren): ParsedShapeBody {
     const nameNode = ctx.identifierName![0] as CstNode;
     const nameTok = firstTokenOf(nameNode);
@@ -328,6 +333,7 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       source: tokenLocation(nameTok, this.file),
     };
   }
+
   public serviceShape(ctx: CstChildren): ParsedShapeBody {
     const nameNode = ctx.identifierName![0] as CstNode;
     const nameTok = firstTokenOf(nameNode);
@@ -338,20 +344,24 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       name,
       body,
       source: tokenLocation(nameTok, this.file),
+      properties: this.properties(((ctx.objectNode![0] as CstNode).children.objectKey ?? []) as CstNode[]),
     };
   }
+
   public controlStatement(ctx: CstChildren): ParsedControl {
     const dollar = ctx.Dollar![0] as IToken;
     const key = this.visit(ctx.objectKey![0] as CstNode) as string;
     const value = this.visit(ctx.nodeValue![0] as CstNode) as Node;
     return { key, value, source: tokenLocation(dollar, this.file) };
   }
+
   public inlineStructure(ctx: CstChildren): ParsedInlineStructure {
     const lCurly = ctx.LCurly![0] as IToken;
     const traits = (ctx.trait ?? []).map((n) => this.visit(n as CstNode) as ParsedTrait);
     const members = (ctx.memberDeclaration ?? []).map((n) => this.visit(n as CstNode) as ParsedMember);
     return { members, traits, source: tokenLocation(lCurly, this.file) };
   }
+
   public operationProperty(ctx: CstChildren) {
     const key = this.visit(ctx.objectKey![0] as CstNode) as string;
     if (ctx.inlineStructure?.length) {
@@ -365,6 +375,7 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       value: this.visit(ctx.nodeValue![0] as CstNode) as Node,
     };
   }
+
   public operationShape(ctx: CstChildren): ParsedShapeBody {
     const nameNode = ctx.identifierName![0] as CstNode;
     const nameTok = firstTokenOf(nameNode);
@@ -395,8 +406,10 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       inlineInput,
       inlineOutput,
       source: tokenLocation(nameTok, this.file),
+      properties: this.properties((ctx.operationProperty ?? []).map((n) => (n as CstNode).children.objectKey![0] as CstNode)),
     };
   }
+
   private shapeIdLocation(node: CstNode): SourceLocation {
     const ids = node.children.identifierName as CstNode[];
     const first = firstTokenOf(ids[0]!);
@@ -408,5 +421,9 @@ export class AspecAstVisitor extends BaseAspecVisitor {
       endLine: last.endLine ?? last.startLine ?? 1,
       endColumn: (last.endColumn ?? last.startColumn ?? 1) + 1,
     };
+  }
+
+  private properties(keys: CstNode[]): ParsedProperty[] {
+    return keys.map((key) => ({ name: this.visit(key) as string, source: tokenLocation(firstTokenOf(key), this.file) }));
   }
 }

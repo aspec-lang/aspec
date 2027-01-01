@@ -1,4 +1,4 @@
-import { AspecPluginOptionsError, Codegen, CodeWriter, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
+import { AspecPluginOptionsError, Codegen, CodeWriter, ServiceClosure, serviceEvents, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
 import { EnumShape, Prelude, StructureShape, UnionShape, type ServiceShape } from "@aspec-lang/aspec-model";
 import { resolveProtobufDialect, type ProtobufDialect, type ProtobufSyntaxDialect } from "./dialect";
 import { ProtobufEmitter, ProtobufTypeMapper, type ProtobufValidationMode } from "./shared";
@@ -164,7 +164,7 @@ export class ProtobufCodegen extends Codegen<ProtobufCodegenOptions> {
     });
 
     const typeMapper = new ProtobufTypeMapper();
-    
+
     for (const path of context.options.imports ?? []) writer.addImport(path, path);
     const emitter = new ProtobufEmitter(writer, typeMapper, dialect, pkg, context.options.validation ?? "none", context.options.googleApiHttp ?? false);
 
@@ -178,6 +178,10 @@ export class ProtobufCodegen extends Codegen<ProtobufCodegenOptions> {
       } else if (shape.type === "union") {
         emitter.emitUnion(shape as UnionShape);
       }
+    }
+
+    for (const event of serviceEvents(service)) {
+      if (event.envelopeName) emitter.emitCloudEvent(event);
     }
 
     emitter.emitService(service);

@@ -67,4 +67,13 @@ describe("@aspec-lang/thrift-codegen", () => {
   ])("fails on %s", async (_name, body, message) => {
     await expect(generate(body)).rejects.toThrow(message);
   });
+
+  test("generates a CloudEvents envelope", async () => {
+    const idl = await generate(`
+    @event(name: "product.created") structure Created { @required @field(number: 1) id: String }
+    @rpc service Shop { version: "1" events: [Created] }
+  `);
+    expect(idl).toContain("struct CreatedCloudEvent {");
+    expect(idl).toContain("8: required Created data");
+  });
 });

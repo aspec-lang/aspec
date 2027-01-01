@@ -176,24 +176,12 @@ export class ShapeFactory {
             location: input.source,
           });
         }
-        const opsNode = input.body.getMember("operations");
-        const opRefs: ShapeRef[] = [];
-        if (opsNode?.isArrayNode()) {
-          for (const el of opsNode.elements) {
-            if (el.isStringNode()) {
-              opRefs.push(this.createRef(el.value, ctx, el.source));
-            }
-          }
-        }
-        return [
-          new ServiceShape({
-            id,
-            version: versionNode.value,
-            operations: opRefs,
-            traits,
-            source: input.source,
-          }),
-        ];
+        const refs = (key: string): ShapeRef[] => {
+          const node = input.body.getMember(key);
+          if (!node?.isArrayNode()) return [];
+          return node.elements.filter((el) => el.isStringNode()).map((el) => this.createRef(el.value, ctx, el.source));
+        };
+        return [new ServiceShape({ id, version: versionNode.value, operations: refs("operations"), events: refs("events"), traits, source: input.source })];
       }
     }
   }

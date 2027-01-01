@@ -16,6 +16,7 @@ export interface SerializedShape {
   readonly errors?: readonly { readonly target: string }[];
   readonly version?: string;
   readonly operations?: readonly { readonly target: string }[];
+  readonly events?: readonly { readonly target: string }[];
 }
 
 export interface SerializedModel {
@@ -80,6 +81,7 @@ function serializeShape(shape: Shape): SerializedShape {
       version: shape.version,
       ...(traits ? { traits } : {}),
       ...(shape.operations.length > 0 ? { operations: shape.operations.map((o) => ({ target: o.id.toString() })) } : {}),
+      ...(shape.events.length > 0 ? { events: shape.events.map((e) => ({ target: e.id.toString() })) } : {}),
     };
   }
 

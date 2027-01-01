@@ -1,4 +1,4 @@
-import { CodeWriter, NamingConvention, modelComments } from "@aspec-lang/aspec-codegen";
+import { CLOUD_EVENT_ATTRIBUTES, CodeWriter, NamingConvention, modelComments, type ServiceEvent } from "@aspec-lang/aspec-codegen";
 import {
   EnumShape,
   FieldTrait,
@@ -258,5 +258,20 @@ export class ProtobufEmitter {
       if (member.hasTrait(streamingId)) return true;
     }
     return false;
+  }
+
+  public emitCloudEvent(event: ServiceEvent): void {
+    const data = this.typeMapper.resolveType(event.shape, this.writer, this.currentPackage);
+    const qualifier = (required: boolean) => {
+      if (this.dialect.id === "proto2") return required ? "required " : "optional ";
+      return this.dialect.id === "proto3" && !required ? "optional " : "";
+    };
+
+    this.writer.writeLine(`// CloudEvents 1.0 envelope, type "${event.type}".`);
+    this.writer.openBlock(`message ${event.envelopeName}`);
+    CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => this.writer.writeLine(`${qualifier(required)}string ${name} = ${index + 1};`));
+    this.writer.writeLine(`${qualifier(true)}${data} data = ${CLOUD_EVENT_ATTRIBUTES.length + 1};`);
+    this.writer.closeBlock();
+    this.writer.writeLine();
   }
 }

@@ -1,9 +1,10 @@
-import { AspecPluginOptionsError, Codegen, ServiceClosure, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
+import { AspecPluginOptionsError, Codegen, ServiceClosure, serviceEvents, type CodegenContext, type PluginSchema } from "@aspec-lang/aspec-codegen";
 import { Prelude, StructureShape, type ServiceShape } from "@aspec-lang/aspec-model";
 import { HttpBindingResolver } from "@aspec-lang/plugin-http";
 import { resolveOpenApiDialect, type OpenApiDialect, type OpenApiVersion } from "./dialect";
 import { mapHttpOperationToOpenApi, mapServiceSecurity, OpenApiSchemaMapper } from "./shared";
 import { applyExtensions } from "./shared/composition";
+import { cloudEventSchema } from "./shared/cloud-event";
 
 export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly version: OpenApiVersion;
@@ -128,6 +129,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
   ): Record<string, unknown> {
     const schemaMapper = new OpenApiSchemaMapper(dialect);
     const paths: Record<string, Record<string, unknown>> = {};
+    const events = new Map<string, Record<string, unknown>>();
     const extensions: Record<string, unknown> = {};
     const allSecuritySchemes: Record<string, Record<string, unknown>> = {};
     let globalSecurity: readonly Record<string, string[]>[] = [];
@@ -155,6 +157,12 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
         const pathItem = (paths[opBinding.fullPath] ??= {});
         pathItem[opBinding.method] = mapHttpOperationToOpenApi(opBinding, schemaMapper, knownSchemeNames);
       }
+
+      for (const event of serviceEvents(service)) {
+        const payload = schemaMapper.refOrInline(event.shape);
+        const schema = event.envelopeName ? schemaMapper.addSchema(event.envelopeName, cloudEventSchema(event.type, payload)) : payload;
+        events.set(event.shape.id.toString(), { type: event.type, version: event.version, scope: event.scope, schema });
+      }
     }
 
     const primaryService = services[0];
@@ -175,6 +183,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
         schemas: Object.fromEntries(schemaMapper.schemas),
         ...(Object.keys(allSecuritySchemes).length > 0 ? { securitySchemes: allSecuritySchemes } : {}),
       },
+      ...(events.size > 0 ? { "x-events": [...events.values()] } : {}),
       ...extensions,
     };
   }

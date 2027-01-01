@@ -1,14 +1,13 @@
 import {
-    AggregateShape,
-    EnumShape,
-    Prelude,
-    ShapeVisibility,
-    type DocumentInfo,
-    type LocalShape,
-    type ModelSession,
-    type Shape,
-    type ShapeType,
-    type TraitUse,
+  AggregateShape,
+  EnumShape,
+  Prelude,
+  type DocumentInfo,
+  type LocalShape,
+  type ModelSession,
+  type Shape,
+  type ShapeType,
+  type TraitUse,
 } from "@aspec-lang/aspec-model";
 
 export const TRAIT_ID = Prelude.id("trait").toString();
@@ -49,7 +48,6 @@ export class CompletionCatalog {
 
     for (const shape of session.getAllShapes().values()) {
       if (shape.type === "member" || shape.source.file === fileId) continue;
-      if (!ShapeVisibility.canReference(shape, this.namespace)) continue;
       this.add(this.fromSession(shape));
     }
     this.addLocal(document);
