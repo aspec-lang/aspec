@@ -53,6 +53,8 @@ describe("@aspec-lang/graphql-codegen", () => {
     expect(sdl).toContain("type Product {");
     expect(sdl).toContain("extend type Product {");
     expect(sdl).not.toContain("@key");
+    expect(sdl).toContain('# x-entity: "catalog.product"');
+    expect(sdl).toContain("# x-identifier: true");
   });
 
   test("federation adds @key", async () => {

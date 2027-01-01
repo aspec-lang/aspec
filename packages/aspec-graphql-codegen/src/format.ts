@@ -1,3 +1,4 @@
+import { modelComments } from "@aspec-lang/aspec-codegen";
 import { EnumShape, ListShape, type Node, type Shape } from "@aspec-lang/aspec-model";
 import { AspecValidationError } from "@aspec-lang/aspec-utils";
 
@@ -9,9 +10,13 @@ export const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.
 
 export function description(shape: Shape, indent = ""): string {
   const node = shape.getTrait("aspec.prelude#documentation")?.toNode();
-  if (!node?.isStringNode()) return "";
-  const lines = node.value.replaceAll('"""', '\\"""').split(/\r?\n/);
-  return [`"""`, ...lines, `"""`].map((line) => `${indent}${line}\n`).join("");
+  let text = "";
+  if (node?.isStringNode()) {
+    const lines = node.value.replaceAll('"""', '\\"""').split(/\r?\n/);
+    text = [`"""`, ...lines, `"""`].map((line) => `${indent}${line}\n`).join("");
+  }
+  for (const line of modelComments(shape)) text += `${indent}# ${line}\n`;
+  return text;
 }
 
 export function deprecated(shape: Shape): string {

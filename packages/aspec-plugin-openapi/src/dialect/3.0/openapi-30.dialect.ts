@@ -28,4 +28,8 @@ export class OpenApi30Dialect implements OpenApiDialect {
   public supportsWebhooks(): boolean {
     return false;
   }
+
+  public applyExamples(target: Record<string, unknown>, values: unknown[]): void {
+    target.example = values[0];
+  }
 }

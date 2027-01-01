@@ -1,4 +1,4 @@
-import { CodeWriter, NamingConvention } from "@aspec-lang/aspec-codegen";
+import { CodeWriter, NamingConvention, modelComments } from "@aspec-lang/aspec-codegen";
 import {
   EnumShape,
   FieldTrait,
@@ -12,12 +12,12 @@ import {
   type Shape,
 } from "@aspec-lang/aspec-model";
 import { AspecValidationError } from "@aspec-lang/aspec-utils";
-import type { ProtobufDialect } from "../dialect";
-import { ProtovalidateMapper } from "./protovalidate.mapper";
-import type { ProtobufTypeMapper } from "./type-mapper";
 import { BasePathTrait } from "@aspec-lang/plugin-http";
+import type { ProtobufDialect } from "../dialect";
 import { googleApiHttpOption } from "./google-api-http";
 import { protoOptions } from "./proto-options";
+import { ProtovalidateMapper } from "./protovalidate.mapper";
+import type { ProtobufTypeMapper } from "./type-mapper";
 
 export type ProtobufValidationMode = "none" | "protovalidate";
 
@@ -33,8 +33,8 @@ export class ProtobufEmitter {
 
   public writeDocComment(shape: Shape): void {
     const docNode = shape.getTrait(Prelude.id("documentation"))?.toNode();
-    if (!docNode?.isStringNode()) return;
-    for (const line of docNode.value.split(/\r?\n/)) {
+    const lines = docNode?.isStringNode() ? docNode.value.split(/\r?\n/) : [];
+    for (const line of [...lines, ...modelComments(shape)]) {
       this.writer.writeLine(line.trim().length > 0 ? `// ${line}` : "//");
     }
   }

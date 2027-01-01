@@ -2,6 +2,7 @@ import type { TraitRegistry } from "../trait-registry";
 import { DefaultTrait } from "./default.trait";
 import { EntityTrait } from "./entity.trait";
 import { EventTrait, PublishesTrait } from "./event.trait";
+import { ExamplesTrait, ExampleTrait } from "./example.trait";
 import { FieldTrait } from "./field.trait";
 import { LengthTrait } from "./length.trait";
 import { MetaTrait } from "./meta.trait";
@@ -41,6 +42,8 @@ export function registerBuiltinTraits(registry: TraitRegistry): void {
     .register(EntityTrait)
     .register(EventTrait)
     .register(PublishesTrait)
+    .register(ExampleTrait)
+    .register(ExamplesTrait)
     .register(LengthTrait)
     .register(RangeTrait)
     .register(PrecisionTrait)

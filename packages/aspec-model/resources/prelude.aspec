@@ -151,18 +151,28 @@ map externalDocs {
 
 // Sample calls of an operation.
 @trait(selector: "operation")
-list examples {
-    member: Example
+list operationExamples {
+    member: OperationExample
 }
 
 @private
-structure Example {
+structure OperationExample {
     @required
     title: String
     documentation: String
     input: Document
     output: Document
     error: ExampleError
+}
+
+// One sample value. It must match the type and constraints of its target.
+@trait(selector: ":is(simpleType, list, map, enum, structure, union, member)", conflicts: [examples])
+document example
+
+// Several sample values, each checked like `@example`.
+@trait(selector: ":is(simpleType, list, map, enum, structure, union, member)", conflicts: [example])
+list examples {
+    member: Document
 }
 
 @private

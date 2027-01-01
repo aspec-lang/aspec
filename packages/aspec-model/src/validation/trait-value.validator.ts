@@ -1,7 +1,7 @@
 import { AspecValidationError, type SourceLocation } from "@aspec-lang/aspec-utils";
 import { Prelude, type ModelSession } from "../model";
 import type { Node } from "../nodes";
-import { EnumShape, ListShape, MapShape, StructureShape, UnionShape, type Shape } from "../shapes";
+import { EnumShape, ListShape, MapShape, MemberShape, StructureShape, UnionShape, type Shape } from "../shapes";
 import type { TraitValueContext } from "../traits";
 import type { ShapeValidator } from "./validator";
 
@@ -130,13 +130,10 @@ function validateNodeAgainstShape(
       const allowed = [...enumShape.entries.values()].map((e) => e.value);
       if (!allowed.includes(node.value)) {
         errors.push(
-          new AspecValidationError(
-            `Valeur "${node.value}" invalide ${label}. Valeurs attendues : ${allowed.map((v) => `"${v}"`).join(", ")}.`,
-            {
-              code: "INVALID_ENUM_VALUE",
-              location: loc,
-            },
-          ),
+          new AspecValidationError(`Valeur "${node.value}" invalide ${label}. Valeurs attendues : ${allowed.map((v) => `"${v}"`).join(", ")}.`, {
+            code: "INVALID_ENUM_VALUE",
+            location: loc,
+          }),
         );
         return false;
       }
@@ -228,7 +225,10 @@ function validateNodeAgainstShape(
         const targetShape = memberDef.target.target;
 
         if (valNode !== undefined) {
+          if (valNode.isNullNode() && memberDef.hasTrait(Prelude.id("nullable"))) continue;
+
           const isStructurallyValid = validateNodeAgainstShape(valNode, targetShape, hostShape, traitName, nextPath, session, errors);
+
           if (isStructurallyValid) {
             invokeValueHooks(memberDef, hostShape, valNode, traitName, nextPath, loc, session, errors);
             invokeValueHooks(targetShape, hostShape, valNode, traitName, nextPath, loc, session, errors);
@@ -254,6 +254,21 @@ function validateNodeAgainstShape(
     default:
       return true;
   }
+}
+
+/** Checks a sample value against the type of a shape or member, constraints included. */
+export function validateExampleValue(value: Node, target: Shape, traitName: string, session: ModelSession): AspecValidationError[] {
+  const errors: AspecValidationError[] = [];
+  const member = target instanceof MemberShape ? target : undefined;
+  if (member && value.isNullNode() && member.hasTrait(Prelude.id("nullable"))) return errors;
+
+  const type = member ? member.target.target : target;
+  if (validateNodeAgainstShape(value, type, target, traitName, "", session, errors)) {
+    for (const shape of [member, type]) {
+      invokeValueHooks(shape, target, value, traitName, target.id.member ?? target.id.name, value.source, session, errors);
+    }
+  }
+  return errors;
 }
 
 export class TraitValueValidator implements ShapeValidator {

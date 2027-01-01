@@ -6,4 +6,5 @@ export interface OpenApiDialect {
   applyExclusiveRange(target: Record<string, unknown>, exclusiveMin?: number, exclusiveMax?: number): void;
   blobSchema(): Record<string, unknown>;
   supportsWebhooks(): boolean;
+  applyExamples(target: Record<string, unknown>, values: unknown[]): void;
 }

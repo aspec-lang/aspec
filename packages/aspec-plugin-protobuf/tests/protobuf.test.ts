@@ -160,6 +160,8 @@ describe("@aspec-lang/aspec-plugin-protobuf", () => {
 
       @reserved(names: ["legacy_code"])
       structure Order {
+        @identifier
+        @example("u-1") 
         @required
         @field(number: 1)
         id: String
@@ -209,6 +211,8 @@ describe("@aspec-lang/aspec-plugin-protobuf", () => {
     expect(proto2024).toContain("option features.enum_type = CLOSED;");
     expect(proto2024).toContain("int32 retries = 2 [default = 1];");
     expect(proto2024).toContain("reserved legacy_code;");
+    expect(proto2024).toContain("// x-identifier: true");
+    expect(proto2024).toContain('// example: "u-1"');
   });
 
   test("emits buf/validate/validate.proto constraints when validation is set to protovalidate", async () => {

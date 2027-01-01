@@ -1,6 +1,7 @@
 import { LengthTrait, PatternTrait, Prelude, RangeTrait, UniqueItemsTrait, type Shape } from "@aspec-lang/aspec-model";
 import type { OpenApiDialect } from "../../dialect";
 import { applyComposition, applyExtensions } from "../composition";
+import { exampleValues } from "@aspec-lang/aspec-codegen";
 
 const STRING_FORMAT_MAP: Record<string, string> = {
   uuid: "uuid",
@@ -73,4 +74,7 @@ export function applyShapeConstraints(shape: Shape, target: Record<string, unkno
   if (formatNode?.isStringNode()) {
     target.format = STRING_FORMAT_MAP[formatNode.value] ?? formatNode.value;
   }
+
+  const examples = exampleValues(shape);
+  if (examples.length > 0) dialect.applyExamples(target, examples);
 }
