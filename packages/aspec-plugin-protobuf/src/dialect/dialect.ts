@@ -8,6 +8,7 @@ export interface ProtobufDialect {
   formatFieldQualifier(member: MemberShape, isRepeatedOrMap: boolean): string;
   renderEnumOptions(enumShape: EnumShape): readonly string[];
   formatDefaultOption(member: MemberShape): string | undefined;
+  formatReservedName(name: string): string;
 }
 
 export function formatProtoDefaultLiteral(member: MemberShape): string | undefined {

@@ -30,4 +30,8 @@ export class ProtobufEditionDialect implements ProtobufDialect {
     const literal = formatProtoDefaultLiteral(member);
     return literal !== undefined ? `default = ${literal}` : undefined;
   }
+
+  public formatReservedName(name: string): string {
+    return name;
+  }
 }

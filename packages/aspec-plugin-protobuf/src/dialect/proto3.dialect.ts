@@ -21,4 +21,8 @@ export class Proto3Dialect implements ProtobufDialect {
     // proto3 n'autorise pas l'option `[default = ...]`
     return undefined;
   }
+
+  public formatReservedName(name: string): string {
+    return `"${name}"`;
+  }
 }

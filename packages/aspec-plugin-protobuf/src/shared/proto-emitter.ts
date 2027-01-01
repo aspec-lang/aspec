@@ -63,7 +63,7 @@ export class ProtobufEmitter {
       this.writer.writeLine(`reserved ${reserved.numbers.join(", ")};`);
     }
     if (reserved.names.length > 0) {
-      this.writer.writeLine(`reserved ${reserved.names.map((n) => `"${n}"`).join(", ")};`);
+      this.writer.writeLine(`reserved ${reserved.names.map((n) => this.dialect.formatReservedName(n)).join(", ")};`);
     }
   }
 
