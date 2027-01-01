@@ -53,6 +53,19 @@
         "@aspec-lang/aspec-utils": "workspace:*",
       },
     },
+    "packages/aspec-graphql-codegen": {
+      "name": "@aspec-lang/graphql-codegen",
+      "version": "0.3.1",
+      "dependencies": {
+        "@aspec-lang/aspec-build": "workspace:*",
+        "@aspec-lang/aspec-codegen": "workspace:*",
+        "@aspec-lang/aspec-model": "workspace:*",
+        "@aspec-lang/aspec-utils": "workspace:*",
+      },
+      "devDependencies": {
+        "@aspec-lang/composition-traits": "workspace:*",
+      },
+    },
     "packages/aspec-lsp": {
       "name": "@aspec-lang/aspec-lsp",
       "version": "0.3.1",
@@ -143,6 +156,8 @@
     "@aspec-lang/aspec-utils": ["@aspec-lang/aspec-utils@workspace:packages/aspec-utils"],
 
     "@aspec-lang/composition-traits": ["@aspec-lang/composition-traits@workspace:packages/aspec-composition-traits"],
+
+    "@aspec-lang/graphql-codegen": ["@aspec-lang/graphql-codegen@workspace:packages/aspec-graphql-codegen"],
 
     "@aspec-lang/plugin-http": ["@aspec-lang/plugin-http@workspace:packages/aspec-plugin-http"],
 
