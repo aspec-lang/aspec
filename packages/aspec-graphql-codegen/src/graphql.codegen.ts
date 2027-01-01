@@ -9,6 +9,7 @@ export interface GraphqlCodegenOptions extends Record<string, unknown> {
   readonly dialect: DialectName;
   readonly output: string;
   readonly service?: string;
+  readonly services?: Readonly<Record<string, unknown>>;
 }
 
 type Root = "Query" | "Mutation" | "Subscription";
@@ -20,11 +21,34 @@ export class GraphqlCodegen extends Codegen<GraphqlCodegenOptions> {
     dialect: { type: "string", enum: ["sdl", "federation", "grafbase"], default: "sdl", description: "GraphQL dialect" },
     output: { type: "string", default: "schema.graphql", description: "Output file" },
     service: { type: "string", description: "Only this service (short name or full ShapeId)" },
+    services: { type: "object", description: "Map of service names to output files" },
   };
 
   public override generate(context: CodegenContext<GraphqlCodegenOptions>): void {
+    const { service, services, output } = context.options;
+
+    if (service !== undefined && services !== undefined) {
+      throw new AspecPluginOptionsError(`Options "service" and "services" are mutually exclusive.`);
+    }
+
+    if (services === undefined) {
+      context.emitArtifact(output, this.buildSchema(context, this.selectServices(context.services, service)));
+      return;
+    }
+
+    const entries = Object.entries(services);
+    if (entries.length === 0) throw new AspecPluginOptionsError(`Option "services" must list at least one service.`);
+
+    for (const [name, path] of entries) {
+      if (typeof path !== "string" || !path.trim()) {
+        throw new AspecPluginOptionsError(`Option "services": "${name}" needs an output file path.`);
+      }
+      context.emitArtifact(path.trim(), this.buildSchema(context, this.selectServices(context.services, name)));
+    }
+  }
+
+  private buildSchema(context: CodegenContext<GraphqlCodegenOptions>, services: readonly ServiceShape[]): string {
     const dialect = DIALECTS[context.options.dialect];
-    const services = this.selectServices(context.services, context.options.service);
     const types = new TypeMapper(dialect);
     const roots: Record<Root, string[]> = { Query: [], Mutation: [], Subscription: [] };
     const fields = new Map<string, string>();
@@ -66,7 +90,7 @@ export class GraphqlCodegen extends Codegen<GraphqlCodegenOptions> {
         .map(([root, lines]) => `type ${root} {\n${lines.join("\n")}\n}`),
       ...extensions,
     ];
-    context.emitArtifact(context.options.output, `${sections.filter(Boolean).join("\n\n")}\n`);
+    return `${sections.filter(Boolean).join("\n\n")}\n`;
   }
 
   private selectServices(services: readonly ServiceShape[], query: string | undefined): readonly ServiceShape[] {
