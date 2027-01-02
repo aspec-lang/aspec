@@ -1,5 +1,6 @@
 import {
   CLOUD_EVENT_ATTRIBUTES,
+  cloudEventConstants,
   CodeWriter,
   modelComments,
   NamingConvention,
@@ -161,8 +162,12 @@ export class ThriftEmitter {
   private cloudEvent(event: ServiceEvent): void {
     this.writer.writeLine(`// CloudEvents 1.0 envelope, type "${event.type}".`);
     this.writer.openBlock(`struct ${event.envelopeName}`);
+    
+    const constants = cloudEventConstants(event.type);
+
     CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => {
-      this.writer.writeLine(`${index + 1}: ${required ? "required" : "optional"} string ${name}`);
+      const value = constants[name] ? ` = ${JSON.stringify(constants[name])}` : "";
+      this.writer.writeLine(`${index + 1}: ${required ? "required" : "optional"} string ${name}${value}`);
     });
     this.writer.writeLine(`${CLOUD_EVENT_ATTRIBUTES.length + 1}: required ${thriftType(event.shape, event.shape)} data`);
     this.writer.closeBlock();

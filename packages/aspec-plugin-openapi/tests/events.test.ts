@@ -22,7 +22,7 @@ test("wraps integration events only", async () => {
   const doc = JSON.parse(result.artifacts.get("openapi.json") as string);
   const { schemas } = doc.components;
 
-  expect(schemas.CreatedCloudEvent.properties.type.enum).toEqual(["product.created.v2"]);
+  expect(schemas.CreatedCloudEvent.properties.type.const).toBe("product.created.v2");
   expect(schemas.CreatedCloudEvent.properties.data).toEqual({ $ref: "#/components/schemas/Created" });
   expect(schemas.Indexed).toBeDefined();
   expect(schemas.IndexedCloudEvent).toBeUndefined();

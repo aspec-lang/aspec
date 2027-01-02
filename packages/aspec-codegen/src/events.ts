@@ -37,3 +37,7 @@ export function serviceEvents(service: ServiceShape): ServiceEvent[] {
     ];
   });
 }
+
+export function cloudEventConstants(type: string): Record<string, string> {
+  return { specversion: "1.0", type, datacontenttype: "application/json" };
+}

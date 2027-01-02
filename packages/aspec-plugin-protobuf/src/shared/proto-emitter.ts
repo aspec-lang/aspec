@@ -1,4 +1,4 @@
-import { CLOUD_EVENT_ATTRIBUTES, CodeWriter, NamingConvention, modelComments, type ServiceEvent } from "@aspec-lang/aspec-codegen";
+import { CLOUD_EVENT_ATTRIBUTES, CodeWriter, NamingConvention, cloudEventConstants, modelComments, type ServiceEvent } from "@aspec-lang/aspec-codegen";
 import {
   EnumShape,
   FieldTrait,
@@ -269,7 +269,16 @@ export class ProtobufEmitter {
 
     this.writer.writeLine(`// CloudEvents 1.0 envelope, type "${event.type}".`);
     this.writer.openBlock(`message ${event.envelopeName}`);
-    CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => this.writer.writeLine(`${qualifier(required)}string ${name} = ${index + 1};`));
+    // CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => this.writer.writeLine(`${qualifier(required)}string ${name} = ${index + 1};`));
+    const constants = cloudEventConstants(event.type);
+    CLOUD_EVENT_ATTRIBUTES.forEach(([name, required], index) => {
+      let rule = "";
+      if (constants[name] && this.validationMode === "protovalidate") {
+        this.writer.addImport("buf/validate/validate.proto", "buf.validate");
+        rule = ` [(buf.validate.field).string.const = ${JSON.stringify(constants[name])}]`;
+      }
+      this.writer.writeLine(`${qualifier(required)}string ${name} = ${index + 1}${rule};`);
+    });
     this.writer.writeLine(`${qualifier(true)}${data} data = ${CLOUD_EVENT_ATTRIBUTES.length + 1};`);
     this.writer.closeBlock();
     this.writer.writeLine();

@@ -29,4 +29,8 @@ export class OpenApi31Dialect implements OpenApiDialect {
   public applyExamples(target: Record<string, unknown>, values: unknown[]): void {
     target.examples = values;
   }
+
+  public constant(value: string): Record<string, unknown> {
+    return { type: "string", const: value };
+  }
 }

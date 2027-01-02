@@ -7,4 +7,5 @@ export interface OpenApiDialect {
   blobSchema(): Record<string, unknown>;
   supportsWebhooks(): boolean;
   applyExamples(target: Record<string, unknown>, values: unknown[]): void;
+  constant(value: string): Record<string, unknown>;
 }

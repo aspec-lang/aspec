@@ -3,8 +3,8 @@ import { Prelude, StructureShape, type ServiceShape } from "@aspec-lang/aspec-mo
 import { HttpBindingResolver } from "@aspec-lang/plugin-http";
 import { resolveOpenApiDialect, type OpenApiDialect, type OpenApiVersion } from "./dialect";
 import { mapHttpOperationToOpenApi, mapServiceSecurity, OpenApiSchemaMapper } from "./shared";
-import { applyExtensions } from "./shared/composition";
 import { cloudEventSchema } from "./shared/cloud-event";
+import { applyExtensions } from "./shared/composition";
 
 export interface OpenapiCodegenOptions extends Record<string, unknown> {
   readonly version: OpenApiVersion;
@@ -160,7 +160,7 @@ export class OpenapiCodegen extends Codegen<OpenapiCodegenOptions> {
 
       for (const event of serviceEvents(service)) {
         const payload = schemaMapper.refOrInline(event.shape);
-        const schema = event.envelopeName ? schemaMapper.addSchema(event.envelopeName, cloudEventSchema(event.type, payload)) : payload;
+        const schema = event.envelopeName ? schemaMapper.addSchema(event.envelopeName, cloudEventSchema(event.type, payload, dialect)) : payload;
         events.set(event.shape.id.toString(), { type: event.type, version: event.version, scope: event.scope, schema });
       }
     }
